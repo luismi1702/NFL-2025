@@ -160,7 +160,8 @@ Estructura (DRAFT, solo en la ventana de abril): [historia del equipo] → [dato
 - Cierre ilusionante: en draft es pregunta (el draft vende ilusión); en temporada, frase corta con opinión
 - No usar "jugadores de franquicia"
 - Tono humano, no robótico: el cierre ilusionante NO tiene por qué ser una pregunta. Prohibidas las preguntas retóricas de relleno ("¿Cuánto dura la era?", "¿Quién cierra la grieta?") — si el cierre no aporta, mejor terminar en el dato o en una frase corta con opinión
-- Terminología: "3er down"/"4º down", nunca "bajada". Equipos y ciudades en inglés (New England, no Nueva Inglaterra)
+- Cada tuit de un hilo se entiende SOLO (14-nov-2026, cierre del hilo de ataques borrado): nada de "arriba/abajo" ni "ese ranking" si el gráfico va en otro tuit; se nombra la métrica en la frase, sin repetir una imagen del hilo. Antes de pedir el visto bueno, releer cada tuit suelto, sobre todo los que no llevan imagen
+- Terminología: "3er down"/"4º down", nunca "bajada". "Field goal(s)" o "punt(s)", según cuál sea, NUNCA "patada(s)" (Luis, 15-nov-2026). Equipos y ciudades en inglés (New England, no Nueva Inglaterra)
 - Menciones: SOLO de docs/cuentas-fans.md, nunca inventadas ni deducidas. Manda el tema del post, no el script del PNG. Máximo 2-3
 - Se etiqueta SIEMPRE a la afición del equipo del que va el post, gane o pierda. Excepciones: los equipos marcados *(pendiente)* en la tabla, que no tienen cuenta conocida, y el POWER RANKING, que va sin hashtags ni menciones, ni `#NFL` (Luis, 14-oct-2026; solo esa pieza), y el MANNING BOT, que va sin menciones ni `#Equipo`, solo `#NFL` (Luis, 15-oct-2026)
 - Terminología de jugadas: "proteger al QB" / "mejorar la protección de pase" / "pass pro", NUNCA "proteger al pasador". "Forzar turnovers", NUNCA "robar balones". "Big play(s)", NUNCA "jugada grande" (12-oct-2026)

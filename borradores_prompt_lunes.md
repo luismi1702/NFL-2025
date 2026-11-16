@@ -85,7 +85,7 @@ carpeta del lunes, porque el MNF no esta todavia.
    Luis: `docs/post-ejemplos.md`, "Como publica Luis de verdad"). Estilo: no empezar con numeros en bruto; historia -> dato como revelacion ->
    cierre corto con opinion. El cierre NO tiene por que ser pregunta y estan
    prohibidas las preguntas retoricas de relleno.
-6. Terminologia: "3er down"/"4o down" (nunca "bajada"); equipos y ciudades en
+6. Terminologia: "3er down"/"4o down" (nunca "bajada"); "field goal(s)"/"punt(s)" (nunca "patadas"); equipos y ciudades en
    ingles; "proteger al QB"/"pass pro"; "forzar turnovers"; "big play" (nunca "jugada grande"); nada de "jugadores
    de franquicia".
 7. No centrar el post en el QB salvo que el visual sea de QBs.

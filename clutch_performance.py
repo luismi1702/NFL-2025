@@ -267,7 +267,8 @@ else:
     df = df.join(def_full_all.rename("def_full"), how="left")
     df["off_delta"] = df["off_epa"] - df["off_full"]
     df["def_delta"]  = df["def_epa"]  - df["def_full"]
-    df = df.reset_index().rename(columns={"posteam": "team"})
+    df.index.name = "team"
+    df = df.reset_index()
     print(f"Equipos con suficientes jugadas clutch: {len(df)}")
 
     fig, ax = plt.subplots(figsize=(13, 11), facecolor=BG)

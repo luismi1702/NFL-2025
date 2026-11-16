@@ -17,7 +17,7 @@ como pendiente.
 | ARI Cardinals | @cardinalsESP | hilo draft |
 | ATL Falcons | *(pendiente)* | sin mención en el hilo |
 | BAL Ravens | @RavensESP · @LaBandadaOscura · @RavensCriollo | hilo draft |
-| BUF Bills | @EstampidaBills · @PepeBrasin | hilo draft |
+| BUF Bills | @EstampidaBills | hilo draft |
 | CAR Panthers | @PanthersSpain | hilo draft |
 | CHI Bears | @DaBearsSpain | corregida por Luis (sep-2026); antes @LaOseraFan, incorrecta |
 | CIN Bengals | @jungla_es · @antoniomagon | hilo draft |
@@ -25,11 +25,11 @@ como pendiente.
 | DAL Cowboys | @SpainCowboys | hilo draft |
 | DEN Broncos | @BroncosSpain | hilo draft |
 | DET Lions | @rugidos_detroit | hilo draft |
-| GB Packers | @PackersESP · @Rubenibg · @Packers_Espana | hilo draft (@Packers_Espana: Luis, 24-sep-2026) |
+| GB Packers | @PackersESP · @Packers_Espana | hilo draft (@Packers_Espana: Luis, 24-sep-2026) |
 | HOU Texans | @TexansSpanish | hilo draft |
 | IND Colts | *(pendiente)* | sin mención en el hilo |
 | JAX Jaguars | @JaguarsESP | hilo draft |
-| KC Chiefs | @Chiefs_Esp · @AitorManzano_ | hilo draft |
+| KC Chiefs | @Chiefs_Esp | hilo draft |
 | LA Rams | @RamsSpain | hilo draft |
 | LAC Chargers | @BoltLand_cast | hilo draft |
 | LV Raiders | @Raiders_esp | hilo draft |
@@ -37,7 +37,7 @@ como pendiente.
 | MIN Vikings | @vikings_es | hilo draft |
 | NE Patriots | @PatriotsMadrid | hilo draft |
 | NO Saints | @AbadiaSaints | hilo draft |
-| NYG Giants | @ZonaGigantes · @Rubenfvargas | hilo draft |
+| NYG Giants | @ZonaGigantes | hilo draft |
 | NYJ Jets | @NYJetsSpain | hilo draft |
 | PHI Eagles | @Eagles_Spain | hilo draft |
 | PIT Steelers | @cortinadeacero | hilo draft |

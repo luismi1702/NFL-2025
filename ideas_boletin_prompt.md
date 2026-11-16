@@ -47,7 +47,7 @@ NO tenemos:
 ## 3. Qué escribir
 
 Fichero: `{DIR}/ideas_boletin_{tipo}.md` (en español, equipos y ciudades en inglés,
-"3er down", nunca "bajada"). Estructura:
+"3er down", nunca "bajada"; "field goal"/"punt", nunca "patada"). Estructura:
 
 ```
 # Boletín SumerSports — <asunto> (<fecha del correo>)

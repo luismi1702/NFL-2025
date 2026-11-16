@@ -101,14 +101,14 @@ El tuit 5 (PHI) se recortó para que cupiera el cierre ("otro partido apretado" 
 >
 > #NFL | #Lions | @rugidos_detroit
 
-**Tuit 10 — GB** (233)
+**Tuit 10 — GB** (223)
 > Packers.
 >
 > Deberes: defender mejor y forzar turnovers.
 >
 > Y encima quien les echó fue Chicago, 31-27, señalando la herida exacta. En Green Bay el ataque aprueba, pero nadie gana con medio equipo.
 >
-> #NFL | #Packers | @PackersESP @Rubenibg
+> #NFL | #Packers | @PackersESP
 
 **Tuit 11 — BAL** (245)
 > Ravens.
@@ -245,14 +245,14 @@ El tuit 5 (PHI) se recortó para que cupiera el cierre ("otro partido apretado" 
 >
 > #NFL | #Commanders | @Redskins_Es
 
-**Tuit 26 — NYG** (267)
+**Tuit 26 — NYG** (253)
 > Giants.
 >
 > Deberes: seis. La defensa casi entera y la protección del QB.
 >
 > La respuesta fue John Harbaugh, 18 temporadas y un anillo en Baltimore. A un entrenador así no se le ficha para retocar: se le ficha para refundar.
 >
-> #NFL | #NYGiants | @ZonaGigantes @Rubenfvargas
+> #NFL | #NYGiants | @ZonaGigantes
 
 **Tuit 27 — ARI** (261)
 > Cardinals.

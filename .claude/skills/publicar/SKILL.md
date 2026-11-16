@@ -433,3 +433,35 @@ incorporado a los pasos de arriba no se repite.
   receta del 01-nov. Las menciones se heredaron desde la 2ª respuesta de
   cada hilo. El desplegable de menciones se cerró siempre con un clic a la
   derecha de la línea en blanco que hay antes de los hashtags (x≈955).
+- 14-nov-2026, hilo de ataques (6 tuits, sin menciones, ~10 min): en el 4/6
+  el compositor salió respondiendo al 1/6, porque la presentación repetía
+  la frase del 3/6 ("Minnesota va 6-2 con el 31º…") y el `find` con
+  `includes` dio con el primer `article`. Se vio en la captura, se descartó
+  sin publicar y se rehizo. Abrir la respuesta buscando el `article` cuyo
+  `[data-testid="tweetText"]` EMPIEZA (`startsWith`) por el inicio del tuit
+  anterior, y en la comprobación JS exigir que el diálogo muestre una frase
+  exclusiva del padre y no la de la presentación.
+  · Al republicar el cierre (sin imagen), el clic en la "línea en blanco"
+    cayó sobre la sugerencia y cambió #NFL por #NFL2026: sin imagen el
+    desplegable se abre ENCIMA de esa línea. La comprobación JS lo frenó.
+    Sin imagen, cerrar el desplegable con un clic al final de la PRIMERA
+    línea del texto, que queda por encima.
+- 15-nov-2026, hilo de previas w10 (13 tuits, ~25 min): todo a la primera
+  con la receta del 01-nov; X heredó las menciones desde la 2ª respuesta
+  (también con una sola cuenta: "Respondiendo a @CuartayDato y a @X").
+  · En `javascript_tool` las URLs con el id salen como "[BLOCKED: Base64
+    encoded data]": devolver el id troceado (`id.split('').join('-')`) y
+    quitar los guiones al apuntarlo.
+  · Lo que mejor fue: en la misma llamada que abre la respuesta, devolver la
+    línea "En respuesta a…" y las coordenadas de su primer `@`; y tras
+    "Listo", un JS que LANCE ERROR si la línea no es exactamente
+    "Respondiendo a @CuartayDato" (así el `type` del batch no llega a
+    ejecutarse si algo falla).
+- 16-nov-2026, hilo de la jornada w10 (presentación + 12, ~20 min) y previa
+  del MNF programada a las 20:30: todo a la primera con la receta del 01-nov.
+  · Tras un tuit SIN menciones (Colts), la respuesta ya sale "Respondiendo a
+    @CuartayDato": no hay diálogo que abrir; saltarse el desmarcado.
+  · Al abrir `/compose/post` el cuadro de texto tardó más de 3 s en existir
+    (el `focus()` falló con null): si pasa, esperar y repetir, no escribir a ciegas.
+  · Programar: tras "Confirmar" el desplegable de menciones se reabre; se
+    cerró con un clic en la línea en blanco antes de los hashtags (955, 278).

@@ -138,7 +138,7 @@ def jugadas_sin_dueno(d, acreditadas, umbral=UMBRAL_SIN_DUENO):
     """Alarma (14-oct-2026, "esto no puede pasar"): jugadas en las que el
     ataque pierde mucho EPA y ningun defensor se lleva credito en el reparto.
     Asi se vio tarde el touchdown de fumble de Halton. Si aparece una jugada
-    con dueño claro (bloqueo de patada, safety, fumble...), el reparto tiene
+    con dueño claro (FG o punt bloqueado, safety, fumble...), el reparto tiene
     un hueco: se mira antes de publicar los MVPs."""
     grandes = d[(d["epa"] <= -umbral) & d["play_type"].isin(["pass", "run"])
                 & ~d.index.isin(acreditadas)]

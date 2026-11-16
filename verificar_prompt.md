@@ -61,7 +61,7 @@ está mal: por eso existe el punto 0.
    estadios, récords**: búsqueda web (WebSearch). La memoria está anticuada.
 5. **MVPs**: si `mvps_semana.txt` trae un bloque `OJO — ... sin ningun
    defensor acreditado`, mira cada jugada. Si alguna tiene un dueño claro
-   (bloqueo de patada, safety, fumble…), el reparto tiene un hueco y el MVP
+   (FG o punt bloqueado, safety, fumble…), el reparto tiene un hueco y el MVP
    puede estar mal: el 14-oct-2026 se publicó a Z.Thomas como MVP rookie y
    lo era G.Halton, cuyo touchdown de fumble no contaba. Esa sección queda
    `❌ SIN VERIFICAR` con la jugada y su EPA. Las paradas por placaje no

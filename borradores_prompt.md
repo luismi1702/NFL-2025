@@ -52,7 +52,7 @@ Y para el estilo: la sección "Posts X" de `CLAUDE.md` y `docs/post-ejemplos.md`
 5. Estilo @CuartayDato: no empezar con números en bruto; historia → dato como
    revelación → cierre; el cierre NO tiene por qué ser pregunta y están
    prohibidas las preguntas retóricas de relleno; tono humano.
-6. Terminología: "3er down"/"4º down" (nunca "bajada"); equipos y ciudades en
+6. Terminología: "3er down"/"4º down" (nunca "bajada"); "field goal(s)"/"punt(s)" (nunca "patadas"); equipos y ciudades en
    inglés (New England, no Nueva Inglaterra); "proteger al QB"/"pass pro"
    (nunca "proteger al pasador"); "forzar turnovers" (nunca "robar balones"); "big play" (nunca "jugada grande");
    nada de "jugadores de franquicia".

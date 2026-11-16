@@ -2,6 +2,43 @@
 
 ---
 
+## [2026-11-16] — Lunes w10: hilo de la jornada publicado, previa del MNF programada y plan de la w11
+
+**Que se hizo:**
+- **Review de SumerSports tardía:** llegó a las 17:48 (la más tarde hasta ahora). El boletín lanzado desde Claude Code murió por falta de memoria; se relanzó con `schtasks /Run /TN "NFL2025 boletin SumerSports"` (fuera de Claude Code): Review, `borradores_lunes.md` y verificador 13/13 en 11 min
+- **Hilo de la jornada w10** publicado (presentación B + 12 partidos, letras elegidas por Claude), menciones heredadas desmarcadas en cada respuesta, todo a la primera
+- **Previa del MNF LAC @ BAL** [B] programada en X para las 20:30
+- **Plan de la w11** acordado: hilo de defensas el martes 17, hilo de QBs el viernes 20 (espera al FTN de la sem. 10), duelo SF-MIN el sábado 21
+
+**Archivos modificados:** `salidas/2026/w10/textos/` (ideas_boletin_review, borradores_lunes, publicados.json, cola), `.claude/skills/publicar/SKILL.md` (nota de campo)
+
+**Pendiente:** hilo de defensas (todo por hacer: PNG estilo `lab/ataques_png.py` + NGS sem. 10 + textos verificados) para el martes; regenerar las piezas de QBs; duelo SF-MIN; comprobar si la tarea del boletín tiene de verdad el disparador de las 19:00 del lunes (el 16-nov `schtasks` daba como próxima ejecución el jueves); commit pendiente
+
+## [2026-11-15] — Domingo w10: hilo de previas publicado, cuentas quitadas y "field goals/punts"
+
+**Que se hizo:**
+- **Hilo de previas w10** (presentación A + 12 previas, 2 PNG cada una) publicado y marcado en la cola; menciones heredadas desmarcadas en cada respuesta, todo a la primera
+- **Cuentas de fans quitadas** a petición de Luis: @Rubenibg (GB), @PepeBrasin (BUF), @AitorManzano_ (KC) y @Rubenfvargas (NYG), en `cuentas-fans.md`, el hilo de deberes pendiente (caracteres recontados) y un ejemplo de `post-ejemplos.md`
+- **Norma nueva de terminología:** "field goal(s)"/"punt(s)", nunca "patada(s)", en CLAUDE.md, memoria y los prompts de los redactores. Ya publicada con "las patadas" la previa KC @ ATL (no se rehace)
+- Nota de campo de `/publicar`: ids de estado partidos con guiones (el JS los bloquea como Base64) y comprobación de la línea "Respondiendo a" tras "Listo"
+
+**Archivos modificados:** `docs/cuentas-fans.md`, `docs/hilo_deberes_2026.md`, `docs/post-ejemplos.md`, `CLAUDE.md`, `borradores_prompt{,_domingo,_lunes,_viernes}.md`, `ideas_boletin_prompt.md`, `verificar_prompt.md`, `MVPsSemana.py` (comentario), `.claude/skills/publicar/SKILL.md`, cola w10
+
+**Pendiente:** previa del MNF LAC @ BAL el lunes sobre las 20:00; commit de lo de hoy y ayer; hilo de QBs de la w11
+
+## [2026-11-14] — Sábado w10: hilo de los ataques y duelo PIT @ CIN publicados
+
+**Que se hizo:**
+- **Scripts sin estrenar probados:** 9 PNG (series_success, ranking ajustado, clutch, game_script, valor_turnovers, proe, season_arc, cuarto_down); `clutch_performance.py` arreglado (KeyError 'team')
+- **Hilo "Los ataques a mitad de temporada"** (6 tuits, sin menciones por petición de Luis): dos PNG nuevos en `lab/ataques_png.py` (cómo acaba cada serie; EPA ajustado por rival, leave-one-out) más `ngs_dependencia` y `ngs_bloqueo`; verificado y publicado
+- El cierre 6/6 hablaba de "arriba/abajo" sin gráfico: Luis lo borró y se republicó uno que se entiende solo. Memoria nueva `feedback_tuits_autonomos` y regla en CLAUDE.md
+- **Duelo PIT @ CIN** (11 tuits, 1A y 11A) publicado a las 20:00 con tarea programada; menciones solo en el primero, ninguna heredada
+- Notas de campo de `/publicar`: abrir la respuesta con `startsWith` + frase del tuit padre (con `includes` el 4/6 se colgó del 1/6); sin imagen, el desplegable de hashtags tapa la línea en blanco
+
+**Archivos modificados:** `clutch_performance.py`, `lab/ataques_explora.py`, `lab/ataques_png.py`, `lab/ataques_*.csv`, `w10/textos/borradores_ataques.md`, `w10/textos/publicados.json`, `.claude/skills/publicar/SKILL.md`, `CLAUDE.md`
+
+**Pendiente:** titular de `ngs_partidos_en_juego` (HOU-CLE y MIN-GB casi empatados); respuesta [B] al Capologist (la pone Luis); commit; hilo de QBs de la w11; `cuarto_down.py` usa reglas heurísticas (rehacer antes de usarlo)
+
 ## [2026-11-13] — Gráficas de QBs, hilos del Oeste, podcasts y Next Gen Trends a fondo
 
 **Que se hizo:**

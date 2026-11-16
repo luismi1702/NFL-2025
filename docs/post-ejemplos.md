@@ -155,7 +155,7 @@ mención.
 
 **Se etiqueta siempre, gane o pierda el equipo** (decidido el 14-sep-2026;
 antes la regla era la contraria). El ejemplo de KC de aquí abajo es anterior al
-cambio y por eso va sin mención: hoy llevaría `@Chiefs_Esp @AitorManzano_`
+cambio y por eso va sin mención: hoy llevaría `@Chiefs_Esp`
 igualmente, aunque cuente una caída. La única excepción es el equipo marcado
 *(pendiente)* en la tabla, que no tiene cuenta conocida — y ahí no se inventa
 un handle.
