@@ -114,7 +114,7 @@ for col in ["epa", "score_differential", "down"]:
 
 # Jugadas ofensivas (pase/carrera) con EPA
 plays = raw[
-    raw["play_type"].isin(["pass", "run"]) &
+    (raw["play_type"].isin(["pass", "run"]) & (raw.get("two_point_attempt", 0) != 1)) &
     raw["epa"].notna() &
     raw["score_differential"].notna() &
     raw["posteam"].notna()

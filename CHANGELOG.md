@@ -2,6 +2,21 @@
 
 ---
 
+## [2026-11-18] — Miércoles w10: conversiones de dos puntos fuera del EPA, hilo de defensas y lo del día publicado
+
+**Que se hizo:**
+- **Martes revisado:** MNF, Contenders y la respuesta a 100 Yardas salieron pero no estaban marcados (marcados con URL); faltaron el Dato (redactor sin cuota a las 19:00) y el hilo de defensas. Descartadas 4 respuestas viejas a podcasts (11-13 nov)
+- **Fallo de fondo: las conversiones de dos puntos** entran en nflverse como `pass`/`run` con EPA de ±1 (71 en 2026). Arreglado en `power_rankings.py`, `DatoSemana.py` y `MVPsSemana.py`; el Power Ranking cambió (BUF 4º, SF 5º, MIN 9º) y el Dato bajó a +0,44. Unos 25 scripts más lo arrastran (pendiente)
+- **Hilo de ataques del 14-nov (publicado):** con el arreglo, el tuit 3/6 no aguanta (CHI +4, ARI +5, NYG −7, no ±5). Anotado en su borrador
+- **Hilo de defensas** (11 tuits, 7 PNG, verificado) en la cola del jueves 19 por la mañana: series, EPA ajustado, pase/carrera (dropbacks frente a carreras diseñadas), 3er down (campos oficiales, cuadran con ESPN), turnovers y sacks, blitz, man/zona, personal y Cover 0-6 (SumerSports, sem. 1-9). El verificador cazó tres errores de cálculo antes de publicar
+- **Publicado hoy:** Power Ranking (A) e hilo de MVPs (A, fotos elegidas por Claude); Dato (B) programado a las 21:00
+- **Podcasts:** reprocesados los 3 que fallaron anoche por cuota (Nickel, Capologist, Ecos); en la cola w10. KC corregido a 5º/5º en el Capologist [B]
+- **Duelo SF-MIN:** dato de red zone de AP recalculado (SF 24/29, MIN 5/20; lo de MIN es récord frente a temporadas completas, no a estas alturas)
+
+**Archivos modificados:** `power_rankings.py`, `DatoSemana.py`, `MVPsSemana.py`, `lab/defensas_*.py` (nuevos), `lab/ataques_explora.py`, `lab/duelo_sf_min/rz_historico.py` (nuevo), `salidas/2026/w10/textos/` (borradores de defensas, posts, dato, podcasts, ataques; publicados.json), `salidas/2026/w11/textos/ideas_duelo_sf_min.md`, `datos_web/ngs_trends_*_w10.csv`
+
+**Pendiente:** quitar las conversiones de dos puntos en el resto de scripts (Manning_bot, contenders_tracker, cruces, ficha_tactica, RankingEPAadjustado, informe_equipo…) antes del bot del jueves; decidir si se corrige en X el tuit 3/6 del hilo de ataques; hilo de QBs (viernes) y duelo SF-MIN (sábado); commit pendiente
+
 ## [2026-11-16] — Lunes w10: hilo de la jornada publicado, previa del MNF programada y plan de la w11
 
 **Que se hizo:**

@@ -60,8 +60,8 @@ def semana_de_jugadas(jugadas_web, lado):
     """Hasta qué semana llega la web: la del PBP cuyo total de jugadas por
     equipo se parece más al de la tabla (cuadra a ±2-3 jugadas)."""
     from pbp_loader import cargar_pbp
-    df, _ = cargar_pbp(columns=["week", "posteam", "defteam", "play_type"], avisar=False)
-    pr = df[df.play_type.isin(["pass", "run"])]
+    df, _ = cargar_pbp(columns=["week", "posteam", "defteam", "play_type", "two_point_attempt"], avisar=False)
+    pr = df[(df.play_type.isin(["pass", "run"]) & (df.get("two_point_attempt", 0) != 1))]
     col = "posteam" if lado == "offensive" else "defteam"
     mejor = None
     for w in sorted(pr.week.unique()):

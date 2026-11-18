@@ -76,7 +76,7 @@ pbp["epa"]     = pd.to_numeric(pbp["epa"],     errors="coerce")
 pbp["play_id"] = pd.to_numeric(pbp["play_id"], errors="coerce")
 
 plays = pbp[
-    pbp["play_type"].isin(["pass", "run"]) &
+    (pbp["play_type"].isin(["pass", "run"]) & (pbp.get("two_point_attempt", 0) != 1)) &
     pbp["epa"].notna() &
     pbp["down"].isin([1, 2, 3]) &
     pbp["ydstogo"].between(1, 30)

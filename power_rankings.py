@@ -87,8 +87,11 @@ PESOS = {"off": 0.425, "def": 0.425, "st": 0.10, "trend": 0.05}
 def calcular(df, week):
     """Ranking hasta la semana `week`, ordenado de mejor a peor."""
     d = df[df["week"].notna() & (df["week"] <= week) & df["epa"].notna()]
+    # Sin conversiones de dos puntos: nflverse las da como pass/run con EPA de
+    # +-1 y no son jugadas de scrimmage (18-nov-2026, lo cazo el verificador)
     jug = d[d["play_type"].isin(["pass", "run"]) &
-            d["posteam"].notna() & d["defteam"].notna()]
+            d["posteam"].notna() & d["defteam"].notna() &
+            (d["two_point_attempt"].fillna(0) != 1)]
 
     # A/B: EPA por jugada en ataque y en defensa (defensa: menos = mejor)
     off_epa = jug.groupby("posteam")["epa"].mean()

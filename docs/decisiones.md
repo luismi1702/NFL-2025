@@ -1298,3 +1298,10 @@ Plantillas: `lab/sf_sea_carrera.py` y `lab/sf_sea_cobertura.py` (exploración, s
 **Motivo:** su EPA es otro modelo (BUF w09: +0,107 frente a +0,140 nuestro) y no se puede mezclar en una frase o un gráfico con el de nflverse; el uso sí cuadra. Las condiciones de nfl.com piden permiso para sacar datos de forma sistemática. Lo nuevo de verdad son el esquema de bloqueo, las coberturas en temporada y el EPA con/sin cada recurso, que nflverse no trae.
 **Alternativas descartadas:** rehacer sus gráficos de uso frente a eficacia (están a un clic); meter el copiador en el batch de los martes (pendiente de Luis); usar su API, que pide token de sesión.
 
+
+
+## [2026-11-18] — EPA sin conversiones de dos puntos; pase = dropbacks
+
+**Decisión:** (1) Todo EPA de "pase y carrera" excluye las conversiones de dos puntos (`two_point_attempt != 1`). (2) Cuando se separa pase de carrera, pase = dropbacks (pases, sacks y scrambles del QB) y carrera = carreras diseñadas. (3) El 3er down se cuenta con `third_down_converted`/`third_down_failed` de nflverse.
+**Motivo:** nflverse da las conversiones de 2 como `pass`/`run` con EPA de ±1 (71 en 2026) y movían puestos: el Power Ranking cambiaba de orden y un tuit publicado del hilo de ataques quedó mal. Con los scrambles como carrera, San Francisco salía 1ª contra la carrera y con carreras diseñadas es 6ª. El 3er down por `first_down`/`touchdown` no cuadraba con ESPN; los campos oficiales sí.
+**Alternativas descartadas:** filtrarlas en `pbp_loader.cargar_pbp` para todos (los resúmenes y la red zone las necesitan); seguir con la convención de nflverse de scrambles como carrera.

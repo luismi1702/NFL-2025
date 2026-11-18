@@ -35,7 +35,7 @@ def _m(s):
 
 
 def metricas(o):
-    o = o[o["play_type"].isin(["pass", "run"]) & o["epa"].notna()]
+    o = o[(o["play_type"].isin(["pass", "run"]) & (o.get("two_point_attempt", 0) != 1)) & o["epa"].notna()]
     for c in ("qb_kneel", "qb_spike"):
         if c in o.columns:
             o = o[o[c] != 1]
@@ -160,7 +160,7 @@ for gid, p in sorted(partidos.items(), key=lambda kv: kv[1]["idx"]):
     # Lo que costaron las perdidas: EPA con y sin ellas
     for t in (a, h):
         o = p["jugadas"]
-        o = o[(o["posteam"] == t) & o["play_type"].isin(["pass", "run"]) & o["epa"].notna()]
+        o = o[(o["posteam"] == t) & (o["play_type"].isin(["pass", "run"]) & (o.get("two_point_attempt", 0) != 1)) & o["epa"].notna()]
         to = o[(o["interception"] == 1) | (o["fumble_lost"] == 1)]
         if len(to) >= 2 and len(o) - len(to) >= 20:
             resto = o.drop(to.index)
@@ -178,7 +178,7 @@ print("-" * 74)
 
 
 def uc_pct(d, week_=None):
-    o = d[d["play_type"].isin(["pass", "run"]) & d["epa"].notna() & d["shotgun"].notna()]
+    o = d[(d["play_type"].isin(["pass", "run"]) & (d.get("two_point_attempt", 0) != 1)) & d["epa"].notna() & d["shotgun"].notna()]
     for c in ("qb_kneel", "qb_spike"):
         if c in o.columns:
             o = o[o[c] != 1]

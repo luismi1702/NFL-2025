@@ -76,7 +76,7 @@ def cargar(season, hasta):
     df, season = cargar_pbp(season)
     ftn, _ = cargar_ftn(season)
     df = df[df.week <= hasta]
-    pr = df[df.play_type.isin(["pass", "run"]) & df.epa.notna() & df.posteam.notna()].copy()
+    pr = df[(df.play_type.isin(["pass", "run"]) & (df.get("two_point_attempt", 0) != 1)) & df.epa.notna() & df.posteam.notna()].copy()
     pr = pr[(pr.qb_kneel != 1) & (pr.qb_spike != 1)]
     pr = pr.merge(ftn[["nflverse_game_id", "nflverse_play_id", "n_blitzers", "n_defense_box",
                        "is_play_action", "is_motion", "is_screen_pass"]],

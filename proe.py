@@ -59,7 +59,7 @@ print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 
 # Filter pass + run plays
 mask = (
-    df["play_type"].isin(["pass", "run"]) &
+    (df["play_type"].isin(["pass", "run"]) & (df.get("two_point_attempt", 0) != 1)) &
     df["posteam"].notna()
 )
 df = df[mask].copy()

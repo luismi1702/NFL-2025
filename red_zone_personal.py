@@ -114,7 +114,7 @@ part = part.rename(columns={"nflverse_game_id": "game_id"})
 part["play_id"] = pd.to_numeric(part["play_id"], errors="coerce")
 
 merged    = pbp.merge(part, on=["game_id", "play_id"], how="left")
-all_plays = merged[merged["play_type"].isin(["pass", "run"]) & merged["epa"].notna()].copy()
+all_plays = merged[(merged["play_type"].isin(["pass", "run"]) & (merged.get("two_point_attempt", 0) != 1)) & merged["epa"].notna()].copy()
 all_plays["off_pkg"] = all_plays["offense_personnel"].apply(parse_off_pkg)
 
 rz_plays = all_plays[all_plays["yardline_100"].le(20)].copy()

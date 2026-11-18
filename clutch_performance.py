@@ -70,7 +70,7 @@ pbp["epa"]               = pd.to_numeric(pbp["epa"],               errors="coerc
 pbp["score_differential"] = pd.to_numeric(pbp["score_differential"], errors="coerce")
 
 plays = pbp[
-    pbp["play_type"].isin(["pass", "run"]) &
+    (pbp["play_type"].isin(["pass", "run"]) & (pbp.get("two_point_attempt", 0) != 1)) &
     pbp["epa"].notna() &
     pbp["score_differential"].notna()
 ].copy()

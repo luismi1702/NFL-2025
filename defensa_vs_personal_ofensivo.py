@@ -50,7 +50,7 @@ def desde_participacion(season):
     part = part[["nflverse_game_id", "play_id", "offense_personnel"]].rename(
         columns={"nflverse_game_id": "game_id"})
     p = pbp.merge(part, on=["game_id", "play_id"])
-    p = p[p.play_type.isin(["pass", "run"]) & p.epa.notna() & p.defteam.notna()
+    p = p[(p.play_type.isin(["pass", "run"]) & (p.get("two_point_attempt", 0) != 1)) & p.epa.notna() & p.defteam.notna()
           & (p.qb_kneel != 1) & (p.qb_spike != 1)]
     p["grupo"] = p.offense_personnel.apply(parse_personnel)
     p = p[p.grupo.notna()]

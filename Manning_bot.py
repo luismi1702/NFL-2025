@@ -56,7 +56,7 @@ PLAYER_STATS_URL = ("https://github.com/nflverse/nflverse-data/releases/download
                     "stats_player/stats_player_week_{season}.csv.gz")
 
 NEEDED_PBP_COLS = [
-    "season", "week", "game_id", "season_type",
+    "season", "week", "game_id", "season_type", "two_point_attempt",
     "posteam", "defteam", "play_type", "epa",
     "pass_attempt", "rush_attempt", "complete_pass",
     "interception", "fumble_lost",
@@ -126,6 +126,16 @@ def load_pbp(season: int) -> pd.DataFrame:
         print(f"  Cache PBP {season} obsoleto (faltan {len(faltan)} columnas) — "
               f"se vuelve a descargar")
         cache.unlink()
+    # Primero el PBP completo que ya deja pbp_loader en local (18-nov-2026):
+    # asi añadir una columna no obliga a bajar otra vez todas las temporadas
+    full = CACHE_DIR / f"pbp_full_{season}.parquet"
+    if full.exists():
+        import pyarrow.parquet as pq
+        disp = set(pq.read_schema(full).names)
+        if all(c in disp for c in NEEDED_PBP_COLS):
+            df = pd.read_parquet(full, columns=list(NEEDED_PBP_COLS))
+            df.to_parquet(cache, index=False)
+            return df
     url = PBP_URL.format(season=season)
     print(f"  Descargando PBP {season}...")
     df = pd.read_csv(url, low_memory=False, compression="infer",
@@ -219,7 +229,7 @@ def build_game_logs(pbp: pd.DataFrame) -> pd.DataFrame:
     plays = pbp[pbp["season_type"] == "REG"].copy()
     plays["posteam"] = plays["posteam"].replace(TEAM_MAP)
     plays["defteam"]  = plays["defteam"].replace(TEAM_MAP)
-    pr = plays[plays["play_type"].isin(["pass", "run"])].copy()
+    pr = plays[(plays["play_type"].isin(["pass", "run"]) & (plays.get("two_point_attempt", 0) != 1))].copy()
 
     rows = []
     for (season, week, team), grp in pr.groupby(["season", "week", "posteam"]):

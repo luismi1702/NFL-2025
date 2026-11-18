@@ -95,7 +95,7 @@ def _m(serie):
 
 def metricas(o):
     """Las 14 casillas de un ataque, a partir de sus jugadas del partido."""
-    o = o[o["play_type"].isin(["pass", "run"]) & o["epa"].notna()]
+    o = o[(o["play_type"].isin(["pass", "run"]) & (o.get("two_point_attempt", 0) != 1)) & o["epa"].notna()]
     for c in ("qb_kneel", "qb_spike"):
         if c in o.columns:
             o = o[o[c] != 1]

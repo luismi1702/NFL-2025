@@ -106,7 +106,7 @@ print(f"Participacion filas: {len(part):,}")
 merged = pbp.merge(part, on=["game_id", "play_id"], how="left")
 
 plays = merged[
-    merged["play_type"].isin(["pass", "run"]) &
+    (merged["play_type"].isin(["pass", "run"]) & (merged.get("two_point_attempt", 0) != 1)) &
     merged["posteam"].notna() &
     merged["epa"].notna() &
     merged["defense_personnel"].notna()

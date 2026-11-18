@@ -136,6 +136,7 @@ ax.text(0.99, 0.01, "@CuartayDato", transform=ax.transAxes, ha="right", va="bott
 ## Reglas
 - OL es ATAQUE — nunca en grupos de defensa o trincheras
 - CB y S van separados — no agrupar como "DB" (POS_MAP: "CB":"CB", "S":"S")
+- EPA de "pase y carrera": SIEMPRE sin conversiones de dos puntos (`two_point_attempt != 1`): nflverse las da como pass/run con EPA de ±1 (18-nov-2026, movían puestos del Power Ranking). Pase frente a carrera: pase = dropbacks (con scrambles), carrera = carreras diseñadas. 3er down: `third_down_converted`/`third_down_failed` (cuadran con ESPN)
 - set_yticklabels no acepta lista de colores — iterar sobre ax.get_yticklabels()
 - Scripts independientes — no crear módulos compartidos salvo que se pida (excepciones: pbp_loader.py para datos y estilo.py para diseño, aprobada el 02-oct-2026)
 - Experimentos temporales van en lab/ (crearla si hace falta); solo lo definitivo vive en la raíz

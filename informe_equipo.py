@@ -214,7 +214,7 @@ except Exception as e:
     merged["n_blitzers"]     = np.nan
 
 all_plays = merged[
-    merged["play_type"].isin(["pass", "run"]) & merged["epa"].notna()
+    (merged["play_type"].isin(["pass", "run"]) & (merged.get("two_point_attempt", 0) != 1)) & merged["epa"].notna()
 ].copy()
 for c in ["shotgun", "no_huddle"]:
     all_plays[c] = pd.to_numeric(all_plays[c], errors="coerce")

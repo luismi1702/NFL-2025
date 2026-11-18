@@ -193,7 +193,7 @@ def main():
     base = df[
         df["week"].between(MIN_WEEK, MAX_WEEK) &
         df["posteam"].notna() &
-        df["play_type"].isin(["pass", "run"])
+        (df["play_type"].isin(["pass", "run"]) & (df.get("two_point_attempt", 0) != 1))
     ].copy()
 
     pass_df = base[base["play_type"] == "pass"].dropna(subset=[passer_id_col]).copy()

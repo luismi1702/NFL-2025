@@ -32,7 +32,7 @@ for c in ("epa", "week", "yards_gained", "air_yards", "down", "yardline_100", "q
     df[c] = pd.to_numeric(df[c], errors="coerce")
 SEM = int(df.week.max())
 NOMBRE = nombre_equipo(T)
-pl = df[df.play_type.isin(["pass", "run"]) & df.epa.notna()].copy()
+pl = df[(df.play_type.isin(["pass", "run"]) & (df.get("two_point_attempt", 0) != 1)) & df.epa.notna()].copy()
 pas = pl[pl.play_type == "pass"]
 run = pl[(pl.play_type == "run") & (pl.qb_scramble != 1)]
 

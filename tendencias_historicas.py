@@ -62,7 +62,7 @@ def defensas(texto):
 
 def jugadas(season):
     pbp, _ = cargar_pbp(season)
-    pbp = pbp[pbp.play_type.isin(["pass", "run"]) & (pbp.qb_kneel == 0) & (pbp.qb_spike == 0)
+    pbp = pbp[(pbp.play_type.isin(["pass", "run"]) & (pbp.get("two_point_attempt", 0) != 1)) & (pbp.qb_kneel == 0) & (pbp.qb_spike == 0)
               & pbp.posteam.notna() & pbp.epa.notna()].copy()
     pbp["big"] = np.where(pbp["pass"] == 1, pbp.yards_gained >= 20, pbp.yards_gained >= 10)
     part, _ = cargar_participation(season)

@@ -78,7 +78,7 @@ df, SEASON = cargar_pbp(SEASON)
 print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 
 mask = (
-    df["play_type"].isin(["pass", "run"]) &
+    (df["play_type"].isin(["pass", "run"]) & (df.get("two_point_attempt", 0) != 1)) &
     df["epa"].notna() &
     df[team_col].notna() &
     df["week"].notna()

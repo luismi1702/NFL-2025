@@ -91,7 +91,8 @@ def args_cli():
 # ── Datos ─────────────────────────────────────────────────────────────────────
 COLS = ["season", "week", "game_id", "play_id", "posteam", "defteam", "play_type", "epa",
         "success", "qb_dropback", "qb_scramble", "qb_kneel", "qb_spike", "down",
-        "yardline_100", "shotgun", "no_huddle", "field_goal_result", "season_type"]
+        "yardline_100", "shotgun", "no_huddle", "field_goal_result", "season_type",
+        "two_point_attempt"]
 
 
 def jugadas_pbp(season):
@@ -103,8 +104,9 @@ def celdas_pbp(df, ftn=None):
     """Una fila por (partido, ataque, situación) con n y EPA medio."""
     st_tipos = {"kickoff", "punt", "field_goal", "extra_point"}
     st = df[df.play_type.isin(st_tipos) & df.epa.notna() & df.posteam.notna()]
+    # sin conversiones de dos puntos (pass/run con EPA +-1 en nflverse; 18-nov-2026)
     p = df[df.play_type.isin(["pass", "run"]) & df.epa.notna() & df.posteam.notna()
-           & (df.qb_kneel != 1) & (df.qb_spike != 1)].copy()
+           & (df.qb_kneel != 1) & (df.qb_spike != 1) & (df.two_point_attempt.fillna(0) != 1)].copy()
     p["db"] = p.qb_dropback == 1
     p["run"] = (p.play_type == "run") & (p.qb_scramble != 1)
     p["all"] = True

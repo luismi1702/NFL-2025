@@ -47,7 +47,7 @@ PBP_COLS = [
     "epa", "yards_gained", "success",
     "complete_pass", "incomplete_pass", "interception", "fumble_lost",
     "third_down_converted", "third_down_failed", "sack",
-    "fixed_drive", "drive_ended_with_score",
+    "fixed_drive", "drive_ended_with_score", "two_point_attempt",
 ]
 
 # ── UMBRALES (peor campeon 2015-2025, conteos = ritmo 17 partidos) ─────────────
@@ -59,7 +59,9 @@ PBP_COLS = [
 THRESHOLDS = {
     "wins_pace":        {"umbral": 11.00,  "lb": False, "label": "Victorias (ritmo)"},
     "ptdiff_pace":      {"umbral": 59.00,  "lb": False, "label": "Dif. puntos (ritmo)"},
-    "def_epa":          {"umbral": -0.015, "lb": True,  "label": "EPA defensivo"},
+    # def_epa recalibrado 2026-11-18 sin conversiones de dos puntos: peor
+    # campeon KC19 pasa de -0.0158 a -0.0131 (lab/recalibrar_contenders_2pt.py)
+    "def_epa":          {"umbral": -0.012, "lb": True,  "label": "EPA defensivo"},
     "pts_allowed_pace": {"umbral": 378.00, "lb": True,  "label": "Pts cedidos (ritmo)"},
     "def_third_conv":   {"umbral": 0.415,  "lb": True,  "label": "3er down cedido"},
     "pts_scored_pace":  {"umbral": 355.00, "lb": False, "label": "Pts anotados (ritmo)"},
@@ -183,7 +185,7 @@ def compute(sch: pd.DataFrame, season: int, max_week: int):
     # ── Metricas PBP (acumuladas hasta max_week)
     pbp = load_pbp(season, int(reg["week"].max()))
     pbp = pbp[pbp["week"] <= max_week]
-    pr  = pbp[pbp["play_type"].isin(["pass", "run"])]
+    pr  = pbp[(pbp["play_type"].isin(["pass", "run"]) & (pbp.get("two_point_attempt", 0) != 1))]
 
     # EPA def, 3er down cedido, turnovers forzados — por semana y luego agregado,
     # misma definicion que los game logs de Manning_bot con la que se calibraron los umbrales

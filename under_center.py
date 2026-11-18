@@ -39,7 +39,7 @@ DPI    = 200
 N_ANOS = 5          # temporadas de la serie historica
 
 COLS = ["season", "week", "season_type", "posteam", "play_type", "epa",
-        "shotgun", "qb_kneel", "qb_spike"]
+        "shotgun", "qb_kneel", "qb_spike", "two_point_attempt"]
 
 
 # ── HELPERS ────────────────────────────────────────────────────────────────────
@@ -73,7 +73,7 @@ def jugadas(df, week=None):
     Fuera arrodillados y spikes, que no son decisiones de formacion y en la
     semana 1 de 2026 pesaban lo suyo en los equipos que cerraron partidos.
     """
-    o = df[df["play_type"].isin(["pass", "run"]) &
+    o = df[(df["play_type"].isin(["pass", "run"]) & (df.get("two_point_attempt", 0) != 1)) &
            df["epa"].notna() & df["shotgun"].notna()].copy()
     for c in ("qb_kneel", "qb_spike"):
         if c in o.columns:

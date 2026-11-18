@@ -29,7 +29,7 @@ CACHE = "pbp_cache"
 
 # Columnas del PBP necesarias para todos los caches
 PBP_COLS = [
-    "game_id", "drive", "season_type", "posteam", "defteam", "play_type",
+    "two_point_attempt", "game_id", "drive", "season_type", "posteam", "defteam", "play_type",
     "epa", "yards_gained", "touchdown", "td_team", "yardline_100",
     "score_differential", "down", "ydstogo", "first_down",
     "third_down_converted", "third_down_failed",
@@ -67,7 +67,7 @@ def descargar_pbp(yr: int) -> pd.DataFrame:
 
 # ── 1. fullmetrics: yds/jugada DEF + RZ TD% ofensivo ─────────────────────────
 def gen_fullmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
-    plays = reg[reg["play_type"].isin(["pass", "run"]) &
+    plays = reg[(reg["play_type"].isin(["pass", "run"]) & (reg.get("two_point_attempt", 0) != 1)) &
                 reg["defteam"].notna() & reg["yards_gained"].notna()]
     ypd = plays.groupby("defteam").agg(
         total_yards_allowed=("yards_gained", "sum"),
@@ -78,7 +78,7 @@ def gen_fullmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
 
     # RZ TD% por trips: drive con >=1 jugada dentro de la 20 → ¿acabó en TD?
     rz_plays = reg[
-        reg["play_type"].isin(["pass", "run"]) & reg["posteam"].notna() &
+        (reg["play_type"].isin(["pass", "run"]) & (reg.get("two_point_attempt", 0) != 1)) & reg["posteam"].notna() &
         reg["game_id"].notna() & reg["drive"].notna() & (reg["yardline_100"] <= 20)
     ].copy()
     rz_drives = rz_plays.groupby(["posteam", "game_id", "drive"]).size().reset_index(name="n")
@@ -101,7 +101,7 @@ def gen_fullmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
 
 # ── 2. epa_type: EPA defensivo vs pase y carrera ─────────────────────────────
 def gen_epa_type(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
-    reg_epa = reg[reg["play_type"].isin(["pass", "run"]) &
+    reg_epa = reg[(reg["play_type"].isin(["pass", "run"]) & (reg.get("two_point_attempt", 0) != 1)) &
                   reg["defteam"].notna() & reg["epa"].notna()]
     pass_def = reg_epa[reg_epa["play_type"] == "pass"].groupby("defteam")["epa"].mean().reset_index()
     pass_def.columns = ["team", "def_pass_epa"]
@@ -123,10 +123,10 @@ def gen_situational(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
         d3_att = d3["third_down_converted"].sum() + d3["third_down_failed"].sum()
         third_conv = d3["third_down_converted"].sum() / d3_att if d3_att > 0 else np.nan
         trailing = td[(td["score_differential"] < 0) &
-                      td["play_type"].isin(["pass", "run"]) & td["epa"].notna()]
+                      (td["play_type"].isin(["pass", "run"]) & (td.get("two_point_attempt", 0) != 1)) & td["epa"].notna()]
         trailing_success = (trailing["epa"] > 0).mean() if len(trailing) > 0 else np.nan
         two_min = td[(td["half_seconds_remaining"] <= 120) & td["qtr"].isin([2, 4]) &
-                     td["play_type"].isin(["pass", "run"]) & td["epa"].notna()]
+                     (td["play_type"].isin(["pass", "run"]) & (td.get("two_point_attempt", 0) != 1)) & td["epa"].notna()]
         two_min_success = (two_min["epa"] > 0).mean() if len(two_min) > 0 else np.nan
         runs = td[td["play_type"] == "run"]
         explosive_run_pct = (runs["yards_gained"] >= 10).mean() if len(runs) > 0 else np.nan
@@ -145,7 +145,7 @@ def gen_situational(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
 
 # ── 4. explosive ──────────────────────────────────────────────────────────────
 def gen_explosive(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
-    reg_e = reg[reg["play_type"].isin(["pass", "run"]) & reg["posteam"].notna()]
+    reg_e = reg[(reg["play_type"].isin(["pass", "run"]) & (reg.get("two_point_attempt", 0) != 1)) & reg["posteam"].notna()]
     exp_results = []
     for team in reg_e["posteam"].unique():
         td     = reg_e[reg_e["posteam"] == team]
@@ -169,7 +169,7 @@ def gen_explosive(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
 
 # ── 5. rz_def: Red Zone TD% defensivo ────────────────────────────────────────
 def gen_rz_def(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
-    rz_p = reg[reg["play_type"].isin(["pass", "run"]) &
+    rz_p = reg[(reg["play_type"].isin(["pass", "run"]) & (reg.get("two_point_attempt", 0) != 1)) &
                reg["defteam"].notna() & (reg["yardline_100"] <= 20)]
     rz_d = rz_p.groupby(["defteam", "game_id", "drive"]).size().reset_index(name="n")
     # td_team == posteam: solo TDs del ataque rival (excluye pick-six propios)
@@ -203,8 +203,8 @@ def gen_newmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
     for team in reg["posteam"].dropna().unique():
         off  = reg[reg["posteam"] == team]
         def_ = reg[reg["defteam"] == team]
-        plays_off = off[off["play_type"].isin(["pass", "run"])]
-        plays_def = def_[def_["play_type"].isin(["pass", "run"])]
+        plays_off = off[(off["play_type"].isin(["pass", "run"]) & (off.get("two_point_attempt", 0) != 1))]
+        plays_def = def_[(def_["play_type"].isin(["pass", "run"]) & (def_.get("two_point_attempt", 0) != 1))]
 
         if "penalty_team" in reg.columns:
             pen_count = (reg["penalty_team"] == team).sum()

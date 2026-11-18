@@ -318,6 +318,10 @@ def main():
     to_num(df, ["week", "epa", "sack"])
 
     d = df[df["week"] == week].copy()
+    # Sin conversiones de dos puntos: nflverse las da como pass/run con EPA de
+    # +-1 y no son jugadas de scrimmage (18-nov-2026)
+    if "two_point_attempt" in d.columns:
+        d = d[pd.to_numeric(d["two_point_attempt"], errors="coerce").fillna(0) != 1]
     if d.empty:
         raise SystemExit(f"No hay jugadas para la semana {week}.")
 
