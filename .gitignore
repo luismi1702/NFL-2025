@@ -35,3 +35,6 @@ lab/remotion_under_center/out/
 # solo afecta a lo no trackeado.
 lab/
 pff_data/
+
+# Web de prueba generada (lab/web/construir_web.py)
+lab/web/site/

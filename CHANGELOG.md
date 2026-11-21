@@ -2,6 +2,49 @@
 
 ---
 
+## [2026-11-21] — Sábado w11: hilo del duelo MIN @ SF publicado
+
+**Que se hizo:**
+- **Hilo del duelo publicado** (15 tuits, presentación A), en cadena y sin incidencias: https://x.com/CuartayDato/status/2124207600703062443
+- **Otro lado del balón añadido** (tuits 11-14: el ataque de MIN contra la defensa de SF; la grieta de SF es el play action), verificado y apuntado con VERIFICADO del 21-nov
+- **6 PNG del duelo** (`lab/duelo_sf_min/duelo_png.py`): cómo defiende MIN, contra el blitz, red zone (temporadas desde 2000), caja, cómo defiende SF y play action
+- Una sola mención por afición (MIN en el 3, SF en el 5); quitadas las de los tuits 4, 11 y 12
+- Parte de lesiones del viernes revisado: Evans, Greenlaw y Mac Jones, dudosos; Addison y Kyler Murray, baja. El tuit 8 no cambia
+- Las dos respuestas a podcasts del viernes, descartadas en la cola
+- Nota de campo en `/publicar`: X solo hereda menciones de tuits que llevan una @
+
+**Archivos modificados:** `lab/duelo_sf_min/duelo_png.py`, `otro_lado.py` y `otro_lado2.py` (nuevos), `salidas/2026/w11/liga/duelo_min_sf_*_2026_w11.png`, `salidas/2026/w11/textos/borradores_sabado.md`, publicados de la w11, `.claude/skills/publicar/SKILL.md`
+
+**Pendiente:** hilo de previas del domingo 22; commit
+
+## [2026-11-20] — Viernes w11: análisis del TNF e hilo de QBs publicados
+
+**Que se hizo:**
+- **TNF publicado a las 12:30** (opción A, "Houston ganó las once facetas", con sus dos PNG)
+- **Hilo de QBs** (6 tuits, semanas 1-10, sin menciones) redactado con opciones [A]/[B], verificado aparte (`lab/verificacion/ver_qbs_w11.py`) y publicado a las 18:00 con las letras de Luis: 1A, 2B, 3B, 4A, 5A, 6B. Todo marcado en la cola con URL
+- **Fallo arreglado:** los 4 scripts de QBs contaban las conversiones de dos puntos en el EPA; corregido y PNG regenerados (Purdy +0,30, no +0,31)
+- `qb_overview.py` acepta `--week N` para cortar en la misma semana que las piezas de FTN
+- Traspasos comprobados por web: Cousins LV→MIN (10-nov) y Brissett ARI→BAL (6-nov)
+- Nota de campo en la skill `/publicar`: comprobar la línea "Respondiendo a @CuartayDato" con una regex en la misma llamada JS que publica
+
+**Archivos modificados:** `qb_overview.py`, `qb_situaciones.py`, `qb_riesgo_int.py`, `qb_presion_sufrida.py`, `lab/verificacion/ver_qbs_w11.py` (nuevo), `salidas/2026/w11/textos/borradores_qbs.md` (nuevo), `salidas/2026/w11/liga/qb_*_2026_w11.png`, publicados de la w11, `.claude/skills/publicar/SKILL.md`
+
+**Pendiente:** PNG del duelo SF-MIN del sábado (tuits 3, 5, 7 y 9); mirar el parte del viernes por Mike Evans (tuit 8); commit
+
+## [2026-11-19] — Jueves w11: hilo del duelo SF-MIN redactado y verificado
+
+**Que se hizo:**
+- **Duelo del sábado (MIN @ SF, SNF en Ciudad de México):** 11 tuits redactados, centrados en el ataque de SF contra la defensa de MIN: red zone (AP, recalculada) y el blitz de Flores contra los cinco elegibles en ruta de Shanahan (Acosta, CBS). Verificado entero, sección a sección, y ya en la cola del sábado de la w11
+- **Cómo defiende MIN (Sharp, w10):** blitz 72% (FTN, 1º), zona 87% (1ª), dos safeties profundos 66% (1ª), la que menos sale con 5+ DB. Es la 1ª defensa en EPA y SF el 1º ataque. SF contra el blitz: 1º en EPA y en éxito
+- **Dato nuevo:** en sus dos victorias, Flores le hizo blitz a SF solo en el 34% de los dropbacks (52% contra toda la liga en 2023 y 44% en 2024)
+- **Descartado del texto:** la carrera de MIN contra caja ligera (5,3 yardas), porque 30 de esas 97 carreras son de DET en un solo partido
+- **El verificador corrigió 4 cosas:** el cruce Flores-Shanahan de 2020 con Miami (son tres, no dos), el 80% de SF "contando chips", el récord de red zone "desde 2000" y el personal 21 ("dos RB y un TE")
+- Datos web refrescados: Sharp w10 (`copiar_sharp_defensa.py` pide la semana como argumento) y personal de SumerSports/Sharp w10
+
+**Archivos modificados:** `lab/duelo_sf_min/duelo_explora.py` y `duelo_explora2.py` (nuevos), `salidas/2026/w11/textos/borradores_sabado.md` (nuevo, con su log de verificación), `salidas/2026/w11/cola_posts.html`, `salidas/2026/w10/cola_posts.html` (regenerada sin querer, sin cambios de contenido), `datos_web/sharp_*_2026_w10.csv`, `datos_web/sumersports_personal_*_2026_w10.csv`
+
+**Pendiente:** parte del viernes (si Mike Evans es baja, retocar el tuit 8); PNG del duelo (tuits 3, 5, 7 y 9); hilo de QBs del viernes; commit
+
 ## [2026-11-18] — Miércoles w10: conversiones de dos puntos fuera del EPA, hilo de defensas y lo del día publicado
 
 **Que se hizo:**

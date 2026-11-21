@@ -51,7 +51,7 @@ f = ftn[["nflverse_game_id", "nflverse_play_id", "is_interception_worthy"]].rena
 f["play_id"] = pd.to_numeric(f["play_id"], errors="coerce")
 df = df[df["week"] <= SEM].copy()
 df["play_id"] = pd.to_numeric(df["play_id"], errors="coerce")
-a = df[(df["pass_attempt"] == 1) & (df["sack"] != 1) & df["passer_id"].notna()].merge(
+a = df[(df["pass_attempt"] == 1) & (df["sack"] != 1) & (df["two_point_attempt"] != 1) & df["passer_id"].notna()].merge(
     f, on=["game_id", "play_id"], how="left")
 a["iw"] = a["is_interception_worthy"].astype(float).fillna(0)
 a["int"] = pd.to_numeric(a["interception"], errors="coerce").fillna(0)

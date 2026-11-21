@@ -465,3 +465,22 @@ incorporado a los pasos de arriba no se repite.
     (el `focus()` falló con null): si pasa, esperar y repetir, no escribir a ciegas.
   · Programar: tras "Confirmar" el desplegable de menciones se reabre; se
     cerró con un clic en la línea en blanco antes de los hashtags (955, 278).
+- 19-nov-2026, bot w11 + hilo de defensas (11 tuits, sin menciones, ~15 min):
+  todo a la primera. Sin @ en los textos X no heredó nada: todas las
+  respuestas salieron "Respondiendo a @CuartayDato" (la 1ª, sin línea).
+  · Ahorro de pasos: tras escribir (y subir la imagen), leer por JS si hay
+    `[role="listbox"]`; a veces ya está cerrado y no hace falta el clic.
+  · Coordenadas del clic, por JS: con imagen, la última línea en blanco
+    (`[data-block]` vacío, borde derecho − 20); sin imagen, el final de la
+    primera línea (primer `[data-block]`, borde derecho − 10).
+- 20-nov-2026, hilo de QBs (6 tuits sin menciones, ~7 min): todo a la primera.
+  La línea "Respondiendo a" se comprueba en la misma llamada JS de publicar con
+  `dlg.innerText.match(/(Respondiendo a|En respuesta a)[^\n]*/)` y exigiendo
+  que sea exactamente "Respondiendo a @CuartayDato". En la 1ª respuesta (sin
+  línea), exigir en su lugar que el diálogo contenga el texto del tuit anterior.
+- 21-nov-2026, duelo MIN @ SF (15 tuits, 6 PNG, ~15 min): todo a la primera.
+  X heredó las menciones solo en la respuesta a un tuit CON @ (el 4 tras el 3,
+  el 6 tras el 5); después de un tuit sin @ volvió a "Respondiendo a
+  @CuartayDato". Con eso, en tuits sin menciones va todo en UN batch: abrir la
+  respuesta con un JS que lance error si la línea no es exacta, `type`,
+  comprobar y publicar, y leer el id.

@@ -43,7 +43,7 @@ df = df[df["week"] <= SEM].copy()
 df["play_id"] = pd.to_numeric(df["play_id"], errors="coerce")
 for c in ["epa", "pass", "down", "yardline_100"]:
     df[c] = pd.to_numeric(df[c], errors="coerce")
-d = df[(df["pass"] == 1) & df["epa"].notna() & df["passer_id"].notna()].merge(
+d = df[(df["pass"] == 1) & (df["two_point_attempt"] != 1) & df["epa"].notna() & df["passer_id"].notna()].merge(
     f, on=["game_id", "play_id"], how="left")
 print(f"Pases sin FTN: {d['n_blitzers'].isna().mean():.1%}")
 

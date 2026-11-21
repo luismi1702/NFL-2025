@@ -56,7 +56,7 @@ if falta:
 df = df[df["week"] <= SEM].copy()
 for c in ["epa", "pass"]:
     df[c] = pd.to_numeric(df[c], errors="coerce")
-d = df[(df["pass"] == 1) & df["epa"].notna() & df["passer_id"].notna()]
+d = df[(df["pass"] == 1) & (df["two_point_attempt"] != 1) & df["epa"].notna() & df["passer_id"].notna()]
 pg = (d.groupby(["game_id", "posteam", "passer_id"])
       .agg(nombre=("passer", "first"), db=("epa", "size")).reset_index())
 pg["k"] = pg["nombre"].map(lambda n: clave(apellido(n)))

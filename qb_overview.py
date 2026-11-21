@@ -15,10 +15,11 @@ import pandas as pd
 import matplotlib.patheffects as pe
 from matplotlib.offsetbox import AnnotationBbox
 
-from pbp_loader import cargar_pbp, salida, season_cli, sello
+from pbp_loader import cargar_pbp, salida, season_cli, sello, week_cli
 from estilo import *
 
 SEASON = season_cli()
+SEM = week_cli()   # --week N: corta en la semana N (para casar con las piezas de FTN)
 MIN_JUGADAS = 150
 
 
@@ -42,9 +43,11 @@ def separar(xs, ys, x_tol, y_tol):
 
 # ── Datos
 df, SEASON = cargar_pbp(SEASON)
+if SEM is not None:
+    df = df[df["week"] <= SEM].copy()
 for c in ["epa", "cpoe", "pass"]:
     df[c] = pd.to_numeric(df[c], errors="coerce")
-d = df[(df["pass"] == 1) & df["epa"].notna() & df["passer_id"].notna()]
+d = df[(df["pass"] == 1) & (df["two_point_attempt"] != 1) & df["epa"].notna() & df["passer_id"].notna()]
 
 g = (d.groupby("passer_id")
      .agg(nombre=("passer", lambda s: s.value_counts().index[0]),
@@ -119,5 +122,7 @@ for (_, r), ly in zip(g.iterrows(), lys):
             zorder=5, path_effects=[pe.Stroke(linewidth=1.6, foreground=CARD), pe.Normal()])
 
 pie(fig, f"Liga: {num(lg_epa, 3)} EPA por jugada de pase y {num(lg_cpoe, 1)}% de CPOE."
-         f" Fuente: nflverse.", sello(SEASON))
+         f" Fuente: nflverse.",
+    sello(SEASON) if SEM is None
+    else sello(SEASON).split("·")[0].strip() + f" · semanas 1-{SEM}")
 guardar(fig, salida(f"qb_overview_{SEASON}.png", SEASON))
