@@ -484,3 +484,27 @@ incorporado a los pasos de arriba no se repite.
   @CuartayDato". Con eso, en tuits sin menciones va todo en UN batch: abrir la
   respuesta con un JS que lance error si la línea no es exacta, `type`,
   comprobar y publicar, y leer el id.
+- 22-nov-2026, hilo de previas w11 (12 tuits, ~25 min): todo a la primera con
+  la receta del 01-nov; X heredó las menciones desde la 2ª respuesta.
+  · El marco de coordenadas de las capturas es ahora 1456x819, no 1568: en
+    los JS de coordenadas usar `k=1456/innerWidth`.
+  · La línea "En respuesta a…" se localiza por JS sin captura: el
+    `[role=button]` cuyo `innerText` empieza por "En respuesta a", clic real
+    al 60% de su ancho. Tras el clic, exigir `location.pathname` con
+    `recipients` antes de desmarcar (si no, el JS lanza error y para).
+  · El file input cambia de ref (ref_49/50/51): hacer `find` en cada respuesta.
+- 23-nov-2026, hilo de la jornada w11 (presentación + 10, ~17 min), previa del
+  MNF programada a las 20:30 y, 5 min después del primero, hilo SF-MIN (8 tuits,
+  ~10 min): todo salió, con un tropiezo. La presentación del SF-MIN tenía 280
+  en la cola, pero X cuenta el emoji 🧵 como 2: se pasó a 281, el botón
+  "Postear" quedó desactivado (`aria-disabled="true"`) y la comprobación JS
+  lo frenó sin publicar. Se recortó en el borrador, se regeneró la cola y se
+  reescribió (ctrl+a, Delete, type). Un texto con emoji tiene que llegar a X
+  con 279 como mucho según la cola. Si la comprobación da `false` con todo lo
+  demás bien, mirar `aria-disabled` del botón antes de navegar: si no, salta
+  el "Leave site?".
+  · El marco de las capturas volvió a ser 1568 de ancho (innerWidth 1920):
+    calcular siempre `k` con el ancho del marco que dé la captura del día.
+  · Programar con un post en el compositor de /home: `find` da DOS file
+    input (el del diálogo y el del cuadro de inicio); usar el que aparece
+    junto a "Programar post" del diálogo (el primero).

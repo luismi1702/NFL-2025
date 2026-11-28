@@ -10,14 +10,15 @@ maquina (ver "Nivel 2b"); Luis elige opcion y publica.
 | Dia | Post | Fuente | Generacion |
 |---|---|---|---|
 | Lunes | Un post por partido jugado (sin el MNF) + la PREVIA del Monday Night (fuera del hilo del domingo) | destacados + fichas + Review de SumerSports; la previa sale del batch del sabado | visuales: batch lunes 10:00; textos: tras leer la Review (14:15) |
-| Martes | Monday Night (un post, desde el ganador) | resumen + ficha del MNF | batch martes 8:00 |
+| Martes | Monday Night (un post, desde el ganador; SIEMPRE el primero del martes, Luis 24-nov-2026) | resumen + ficha del MNF | batch martes 8:00 |
 | Martes (cuando FTN tiene todo menos el MNF, hacia las 13:00) | Dato de la semana | DatoSemana (21 situaciones, contra la jornada y la historia) | tarea "NFL2025 dato semana", 10:30, 20:00 y 22:30 (FTN suele completar el miércoles hacia las 19:00) |
 | Martes | Contenders (formula del campeon): que ha cambiado desde la semana anterior; si no cambia nada, no sale (martes desde el 03-nov-2026, Luis; antes jueves) | contenders_tracker | batch martes |
 | Martes | Resumen del Monday Night (2 PNGs + ficha) | resumen_partido | batch martes: regenera TODA la jornada, que es cuando entra el MNF que el lunes faltaba |
 | Miercoles | Power Rankings | power_rankings | batch martes |
 | Miercoles | MVPs de la jornada: HILO de 5 (apertura + ataque, defensa, especiales, rookie) | MVPsSemana (TXT, sin PNG) | batch martes |
 | Jueves | Bot: balance jornada anterior + picks (gancho: previa TNF) | Manning_bot --no-retrain | batch martes (2 TXT) |
-| Viernes | Analisis del TNF jugado la noche anterior (resumen + ficha) | resumen_partido + ficha_tactica + destacados | batch viernes 9:00 → `borradores_viernes.md` |
+| Viernes | Analisis del TNF jugado la noche anterior (resumen + ficha); en Thanksgiving, un post por cada partido del jueves (26-nov-2026) | resumen_partido + ficha_tactica + destacados | batch viernes 9:00 → `borradores_viernes.md` |
+| Fuera de jueves/domingo/lunes (miercoles, viernes, sabado) | PREVIA el dia del partido y POST del ganador al dia siguiente (viernes → sabado; el de sabado lo escribe el batch del lunes). Ningun batch los redacta: `cola_posts.py` los saca como tarjeta PENDIENTE desde el calendario (28-nov-2026, tras quedarse sin previa el DEN @ PIT del Black Friday) | PNG de Previas.py, `resumen_partido.py` + `ficha_tactica.py` + `cruce_externo.py` | manual |
 | Sabado | Pieza de DUELO: un partido del domingo a fondo (si la jornada tiene partido en ESPAÑA, el duelo es ese, sin discusion: Luis, 04-nov-2026), hilo con el cruce que decide el partido (profundidad del 10-oct-2026, SF @ SEA; el ángulo lo marca cada partido: ver `docs/decisiones.md`) | `textos/cruces_semana_*.txt` (batch del viernes) para elegirlo; `copiar_sharp_defensa.py` + `copiar_personal_web.py` para como defiende y el personal; PNG a mano en `lab/` con la plantilla `lab/sf_sea_png*.py` | manual (el TXT sale solo) |
 | Domingo AM | HILO de la jornada: presentacion (con el gancho del partido gordo) + una previa por partido del DOMINGO, EN EL ORDEN DE LOS PNG (el del duelo del sabado tambien; el MNF no, va el lunes) | Previas modo jornada (+ `previas_numeros_*.txt`) | batch sabado 23:00 → PNG y `borradores_domingo.md` |
 | Quincenal | Pieza tematica rotatoria (presion, PROE, rankings posicion...) | grupo B del catalogo | manual |

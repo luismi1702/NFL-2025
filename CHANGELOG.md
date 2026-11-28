@@ -2,6 +2,111 @@
 
 ---
 
+## [2026-11-28] — Sábado w12: post del DEN @ PIT, duelo SEA @ SF y tarjetas para partidos fuera de jueves, domingo y lunes
+
+**Qué se hizo:**
+- La previa del DEN @ PIT (Black Friday) no salió: ningún batch cubre partidos de miércoles, viernes o sábado y el aviso solo estaba en este CHANGELOG
+- `cola_posts.py`: `partidos_raros()` crea tarjetas PENDIENTE de previa y de post del ganador para esos partidos; las respuestas a podcasts ya no tapan la tarjeta del día y el sábado solo cuenta como hecho si hay duelo
+- **Publicado el post de Pittsburgh [B]** (…1925): defensa (TD de Watt, pick six de Ramsey) con el ataque en −0,15 de EPA; cruce externo OK
+- **Duelo SEA @ SF publicado** (13 tuits, presentación [A], hilo …5206) en los dos sentidos: sistema de Shanahan sin Purdy (motion, red zone) contra la zona de Seattle, y el ataque de Darnold y Smith-Njigba contra la defensa de SF. Cinco PNG nuevos (`lab/duelo_sea_sf/duelo_png.py`, exploración en `explora.py`), verificados por el revisor (dos correcciones)
+- Respuestas a podcasts del 26 y 27-nov descartadas solo por hoy; la tarea "NFL2025 podcasts" sigue activa (se desactivó por un malentendido y se reactivó)
+
+**Archivos modificados:** `cola_posts.py`, `salidas/2026/w12/textos/borradores_sabado.md`, PNG `05_*` de `partidos/`, `docs/calendario-posts.md`, `lab/duelo_sea_sf/`, `datos_web/` (Sharp w11 y SumerSports w12)
+
+**Pendiente:** las tarjetas PENDIENTE no salen en el JSON de `publicar_cola.py`; batch de previas del domingo a las 23:00; commit
+
+---
+
+## [2026-11-27] — Viernes w12: posts de los tres partidos de Thanksgiving
+
+**Que se hizo:**
+- Revisada la cola del viernes: 5 pendientes (3 posts de partido y 2 respuestas a podcasts), todos desbloqueados y verificados por el batch
+- **Publicados los tres posts de partido, todos con la opción [B]**: Chicago en Detroit (…8288), Philadelphia en Dallas, con DeVonta Smith (…5519), y Buffalo contra Kansas City bajo la lluvia (…4721). Llevan resumen y ficha, y quedan apuntados en la cola con su enlace
+
+**Archivos modificados:** `salidas/2026/w12/cola_posts.html` y su registro de publicados (vía `publicar_cola.py --marcar`)
+
+**Pendiente:** respuestas a 100 Yardas y El Nickel (26-nov), que publica Luis a mano. La previa del DEN @ PIT no está en la cola de la w12: comprobar si hay partido el viernes y prepararla con la Preview leída. `claude auth login` antes del 1-dic. Commit pendiente
+
+---
+
+## [2026-11-26] — Jueves de Thanksgiving (w12): GB @ LA y las tres previas publicadas
+
+**Que se hizo:**
+- **Post del ganador del GB @ LA [A]** (Corum, 184 yardas el día de su cumpleaños), con `borradores_partido_miercoles.md` verificado; `cola_posts.py` deja los `borradores_partido_*` en su semana
+- **Boletín de SumerSports** leído (el primer intento murió por falta de memoria y se relanzó). Las previas se lanzaron a mano porque el relanzamiento no las vuelve a disparar
+- **Previas de Thanksgiving publicadas**: CHI @ DET [A] (…9422), PHI @ DAL [B] (…7834) y KC @ BUF [A] (…3540). La cola del jueves queda en 0 pendientes
+- `semana_auto.py` y `borradores_prompt_viernes.md`: el viernes saca del calendario los partidos de anoche, escribe un post por partido y se para si falta alguno en el PBP. `borradores()` acepta `extra` para rellenar marcas del prompt
+- Docs (`decisiones.md`, `calendario-posts.md`) y memoria: cambiar a @CuartayDato sin preguntar si el Chrome está en @LaMinaPodcast
+- Respuestas a podcasts de la w11: Luis decide no publicarlas
+- Visto el tuit de Chesny (curso de Claude Code de 1 h): se recomienda verlo en una conversación nueva, con Sonnet y solo con la transcripción
+
+**Archivos modificados:** `cola_posts.py`, `semana_auto.py`, `borradores_prompt_viernes.md`, `docs/decisiones.md`, `docs/calendario-posts.md`, `salidas/2026/w12/textos/borradores_partido_miercoles.md` (nuevo), `salidas/2026/w12/textos/borradores_jueves.md` y PNG de `w12/partidos/`
+
+**Pendiente:** viernes 27: vigilar el batch (análisis de los tres partidos del jueves; si se para porque nflverse aún no tiene el KC @ BUF, `python semana_auto.py --dia viernes`) y la previa del DEN @ PIT; `claude auth login` antes del 1-dic; commit pendiente
+
+---
+
+## [2026-11-25] — Miércoles w11: Power Ranking, MVPs, bot y previa del GB @ LA
+
+**Que se hizo:**
+- **Power Ranking**: https://x.com/CuartayDato/status/2125571166769459673. Estaba programado a las 13:30, cuando ya eran las 13:43: se quitó la programación y se publicó al momento
+- **Bot** programado a las 17:00, con su respuesta "Cómo funciona", e **hilo de MVPs** (5 tuits) a las 18:05: https://x.com/CuartayDato/status/2125637167753920530
+- **Dato de la semana w11 descartado**: repetía el de la semana anterior y las alternativas ya se habían usado en los posts de partido
+- **Previa del GB @ LA [B]** (sin huddle de los Rams), publicada sin la Preview de SumerSports, que no llega hasta el jueves (decisión de Luis): https://x.com/CuartayDato/status/2125700813985112560. El verificador quitó de la [A] la baja de Jacobs, que no era nueva
+- `cola_posts.py`: los `borradores_previa_*.md` se quedan en su semana. Así una previa de miércoles va en el JUEVES de la cola sin ocupar `borradores_jueves.md`, que es el que escribe la automatización
+- Pieza de Purdy MVP recalculada (`lab/purdy_mvp_2026.py`) y descartada: SumerSports ya la había publicado. Con nuestro EPA, Purdy no está entre los 5 primeros en las cuatro métricas
+- CLAUDE.md y memoria: TODO en castellano. Podcasts: Previologist 4x11 relanzado tras fallar por el límite de uso
+
+**Archivos modificados:** `CLAUDE.md`, `cola_posts.py`, `salidas/2026/w12/textos/borradores_previa_miercoles.md` (nuevo), `lab/purdy_mvp_2026.py` (nuevo), `lab/dato_w11_alternativas.py` (nuevo) y los PNG de las previas de la w12
+
+**Pendiente:** jueves de Thanksgiving: tres previas (falta que Luis diga si van sueltas o en hilo) y análisis del GB-LA; viernes: previa del DEN @ PIT y análisis de los partidos del jueves; respuestas a podcasts (las pone Luis); `claude auth login` antes del 1-dic; commit
+
+---
+
+## [2026-11-24] — Martes w11: MNF y Contenders publicados; el MNF abre el martes
+
+**Que se hizo:**
+- **Monday Night [B]** publicado (WAS 22-20 CIN, resumen + ficha): https://x.com/CuartayDato/status/2125194930612232309
+- **Contenders [A]** publicado: https://x.com/CuartayDato/status/2125266300951753194
+- `cola_posts.py`: el post del Monday Night va SIEMPRE el primero del martes (Luis)
+- El verificador había borrado la línea `IMAGEN:` del MNF y del Power Ranking de la w11 (salían sin PNG en la cola): restauradas y `verificar_prompt.md` prohíbe tocarla
+- Calendario y memoria: MNF primero el martes
+
+**Archivos modificados:** `cola_posts.py`, `verificar_prompt.md`, `docs/calendario-posts.md`, `salidas/2026/w11/textos/borradores_posts.md` y `publicados.json`
+
+**Pendiente:** Dato de la semana w11 (salió verificado la noche del martes, sin publicar); miércoles: Power Ranking + hilo de MVPs; respuesta a 100 Yardas del 23-nov (la pone Luis); commit
+
+---
+
+## [2026-11-23] — Lunes w11: hilo de la jornada, hilo SF-MIN y previa del MNF
+
+**Que se hizo:**
+- **Hilo de la jornada publicado** (presentación + 10 partidos, letras elegidas por Claude): https://x.com/CuartayDato/status/2124926058176589903
+- **Hilo SF-MIN nuevo y publicado** (8 tuits, 4 PNG): ganado en 1º y 2º down (36% de jugadas con 1er down frente al 23% de los rivales de MIN), 7/7 por el medio, 8 3er downs sin la arrodillada final, blitz según SumerSports y red zone 4/4: https://x.com/CuartayDato/status/2124929891929817313
+- La idea de partida (3er downs más cortos) no se sostenía (8,5 yardas frente a 8,4) y se contó al revés; "screens 0 de 5" quitado (había un intentional grounding y sin FTN no se sabe cuáles fueron screens)
+- **Previa del MNF** (CIN @ WAS, opción A) programada en X para las 20:30; el post automático de SF, descartado (lo sustituye el hilo)
+- Review de SumerSports leída con la tarea programada lanzada fuera de Claude Code (`schtasks /Run`), porque la sesión la mató por falta de memoria
+- `cruce_externo.py` relanzado con los partidos del domingo (MIN-SF cuadra entero con ESPN)
+- Notas de campo en `/publicar`: X cuenta el emoji 🧵 como 2 (una presentación de 280 en la cola se pasó a 281 y X bloqueó el botón)
+- Terminología: "screens", nunca "pantallas" (memoria y CLAUDE.md)
+
+**Archivos modificados:** `lab/hilo_sf_min/` (nuevo: `hilo_png.py` y exploraciones), `lab/sf_min_3rd*.py`, `salidas/2026/w11/liga/hilo_sf_min_*_2026_w11.png`, `salidas/2026/w11/textos/borradores_hilo_sf_min.md`, `cruce_externo_2026_w11.txt` y `publicados.json`, `.claude/skills/publicar/SKILL.md`, `CLAUDE.md`
+
+**Pendiente:** commit; `cola_posts.py` cuenta los emoji como 1 (X, como 2); `ideas_boletin_prompt.md` busca `from:sumersports.com` y el correo llega de `marketing@sumersports.com`; cruzar el blitz del SF-MIN con FTN/PFR cuando lleguen; martes (post del MNF y dato de la semana) y miércoles (Power Ranking e hilo de MVPs)
+
+## [2026-11-22] — Domingo w11: hilo de previas publicado y control del QB titular
+
+**Que se hizo:**
+- **Hilo de previas w11 publicado** (presentación B + 11 previas, a las 12:00), en cadena y sin menciones heredadas: https://x.com/CuartayDato/status/2124493117575586073
+- **MIN @ SF corregido**: "llega sin Kyler Murray" no aportaba (Cousins ya fue titular en la w10); Luis borró el tuit y se republicó con "con Kirk Cousins" (borrador, cola y publicados al día)
+- **`qbs_titulares.py` (nuevo)**: quién jugó de QB cada semana en cada equipo, del PBP, con marca `CAMBIO`; lo lanza el batch antes de las previas del domingo y del TNF
+- Prompts del redactor (domingo, jueves) y del verificador: una baja de QB solo entra si es nueva esa semana; con `CAMBIO`, los números del año no se atribuyen al QB actual
+- Notas de campo en `/publicar` (marco 1456x819, línea "En respuesta a" por JS, el file input cambia en cada respuesta); memoria "bajas que importan"
+
+**Archivos modificados:** `qbs_titulares.py` (nuevo), `semana_auto.py`, `borradores_prompt_domingo.md`, `borradores_prompt_jueves.md`, `verificar_prompt.md`, `docs/scripts-catalog.md`, `.claude/skills/publicar/SKILL.md`, `salidas/2026/w11/textos/borradores_domingo.md` y `publicados.json`
+
+**Pendiente:** commit; martes (post del MNF y dato de la semana) y miércoles (Power Ranking e hilo de MVPs)
+
 ## [2026-11-21] — Sábado w11: hilo del duelo MIN @ SF publicado
 
 **Que se hizo:**

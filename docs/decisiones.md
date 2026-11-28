@@ -1305,3 +1305,24 @@ Plantillas: `lab/sf_sea_carrera.py` y `lab/sf_sea_cobertura.py` (exploración, s
 **Decisión:** (1) Todo EPA de "pase y carrera" excluye las conversiones de dos puntos (`two_point_attempt != 1`). (2) Cuando se separa pase de carrera, pase = dropbacks (pases, sacks y scrambles del QB) y carrera = carreras diseñadas. (3) El 3er down se cuenta con `third_down_converted`/`third_down_failed` de nflverse.
 **Motivo:** nflverse da las conversiones de 2 como `pass`/`run` con EPA de ±1 (71 en 2026) y movían puestos: el Power Ranking cambiaba de orden y un tuit publicado del hilo de ataques quedó mal. Con los scrambles como carrera, San Francisco salía 1ª contra la carrera y con carreras diseñadas es 6ª. El 3er down por `first_down`/`touchdown` no cuadraba con ESPN; los campos oficiales sí.
 **Alternativas descartadas:** filtrarlas en `pbp_loader.cargar_pbp` para todos (los resúmenes y la red zone las necesitan); seguir con la convención de nflverse de scrambles como carrera.
+
+## 2026-11-22 — El QB de cada equipo sale del PBP, no de la memoria
+**Decisión:** antes de nombrar a un QB o contar una baja de QB en un post, se consulta `qbs_titulares.py` (quién jugó cada semana, del PBP); una baja solo se cuenta si es nueva esa semana, y con `CAMBIO` los números del año no se atribuyen al QB actual. El batch lo lanza antes de las previas y el verificador lo exige.
+**Motivo:** se publicó "Minnesota llega sin Kyler Murray" con Cousins titular ya en la semana 10; la lesión se había verificado en web, pero nadie miró quién jugó la semana anterior (Luis: "no puede ser que no sepas quién es el QB titular de un equipo").
+**Alternativas descartadas:** solo una regla en la memoria o en los prompts (depende de que el redactor se acuerde de buscar); sacar el titular del parte de lesiones o de la línea "QB" del resumen (ya falló en sep-2026). La web sigue siendo la que confirma quién juega ESTA jornada.
+
+
+## 2026-11-25 — Previa de un partido de miércoles, sin la Preview
+**Decisión:** si se juega un partido el miércoles (Thanksgiving 2026: GB @ LA), su previa sale ese mismo día con nuestros números, sin la Preview de SumerSports, que llega el jueves. El borrador anota que salió sin el boletín. Va en `textos/borradores_previa_*.md` de la jornada, en la sección JUEVES, así que es lo primero de la cola. `cola_posts.py` deja ese fichero en su semana.
+**Motivo:** el partido es antes de que llegue el boletín (Luis eligió la opción A: "la preparo ya"). Escribirla en `borradores_jueves.md` habría impedido que la automatización de la Preview escribiera las previas de Thanksgiving, porque no toca ese fichero si ya existe.
+**Alternativas descartadas:** no hacer previa de ese partido; meterla en la cola de la w11 (los PNG viven en la w12).
+
+## 2026-11-26 — Thanksgiving: el viernes analiza los tres partidos del jueves; el del miércoles, el mismo jueves
+**Decisión:** el post del ganador del partido del miércoles (GB @ LA) sale el jueves por la mañana, en `textos/borradores_partido_*.md` (sección JUEVES; `cola_posts.py` lo deja en su semana, como las previas del miércoles). El batch del viernes ya no se para por tener más de 2 partidos en la semana: toma del calendario el último día jugado, exige que todos sus partidos estén en el PBP y pasa la lista al redactor (`{PARTIDOS}` en `borradores_prompt_viernes.md`), que escribe un post por partido.
+**Motivo:** Luis: "hombre, evidentemente hay que hacer un post del partido de anoche". Con el control viejo (más de 2 partidos = el TNF no ha llegado), el viernes de Thanksgiving no habría generado nada.
+
+
+## 2026-11-28 — Partidos fuera de jueves, domingo y lunes: tarjeta PENDIENTE sacada del calendario
+**Decisión:** `cola_posts.py` (`partidos_raros()`) lee el calendario y, por cada partido de miércoles, viernes, sábado (o martes), pone en la cola una tarjeta PENDIENTE de su previa (el día del partido) y otra del post del ganador (viernes → sábado; sábado → lunes; miércoles → jueves) hasta que haya un borrador que las cubra. Las respuestas a podcasts no cuentan como pieza del día y el sábado solo está hecho si hay duelo.
+**Motivo:** la previa del DEN @ PIT (Black Friday) no salió: el PNG existía, pero ningún batch cubre esos días y el aviso vivía solo en el CHANGELOG. Luis: "¿cómo cojones ayer no salió la previa?".
+**Alternativas descartadas:** apuntarlo en el CHANGELOG o en la memoria (ya falló); un batch nuevo para cada día raro (son pocos partidos al año; basta con que la cola lo enseñe).

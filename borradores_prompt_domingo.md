@@ -113,6 +113,17 @@ fuente dice "questionable" o hay dos candidatos a titular, no nombres al
 titular. Tu memoria esta desactualizada: todo nombre, lesion o racha que
 menciones, verificado y anotado.
 
+**QB de cada equipo** (22-nov-2026, tras borrarse "Minnesota llega sin Kyler
+Murray" cuando Cousins ya habia sido titular la semana anterior): lee
+`{DIR}/qbs_titulares_*.txt` (quien jugo de QB cada semana, del PBP). Antes de
+nombrar a un QB o contar una baja de QB:
+- Una baja solo entra si es NUEVA esta semana: si el sustituto ya jugo la
+  semana anterior (la tabla lo dice), no es noticia y no se cuenta.
+- Si el equipo lleva `CAMBIO`, sus numeros de temporada son sobre todo de
+  OTRO QB: no los cuentes como si fueran del que juega ahora, y no uses la
+  baja como explicacion de un dato de todo el año.
+- Si hace falta hablar del QB, se nombra al que juega (confirmado en web).
+
 ## Cierre de cada tuit
 
 `#NFL | #Visitante #Local | @cuenta_visitante @cuenta_local`

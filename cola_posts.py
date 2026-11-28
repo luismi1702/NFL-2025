@@ -220,6 +220,45 @@ PNG_DEL_DIA = [r"^(01_preview_|manning_picks_)", r"^01_\d_(ficha|resumen)_", r"^
 COLA = []
 
 
+def partidos_raros(season, week):
+    """Partidos de la jornada que no caen en jueves, domingo ni lunes
+    (miercoles, viernes, sabado...), con el dia de la cola de su PREVIA y el
+    de su POST del ganador (28-nov-2026: la previa del DEN @ PIT del Black
+    Friday no salio porque la cola solo tenia huecos fijos y nadie la vio;
+    en diciembre vienen los sabados). Sin calendario, lista vacia."""
+    try:
+        from pbp_loader import cargar_calendario
+        sch, _ = cargar_calendario(season)
+    except Exception:
+        return []
+    sch = sch[(sch["week"] == week) & (sch["game_type"] == "REG")]
+    if sch.empty:
+        return []
+    domingo = sch.loc[sch["weekday"] == "Sunday", "gameday"].min()
+    previa = {"Tuesday": MARTES_, "Friday": VIERNES, "Saturday": SABADO}
+    post = {"Tuesday": MIERCOLES_, "Friday": SABADO, "Saturday": LUNES}
+    out = []
+    for f in sch.itertuples(index=False):
+        dia = f.weekday
+        if dia in ("Thursday", "Sunday", "Monday"):
+            continue
+        if dia == "Wednesday":
+            # antes del domingo: el de Thanksgiving (va con el jueves); despues,
+            # el de Navidad u otro, el miercoles de la cola
+            antes = isinstance(domingo, str) and f.gameday < domingo
+            d_previa = d_post = JUEVES if antes else MIERCOLES_
+        else:
+            d_previa, d_post = previa.get(dia, SABADO), post.get(dia, LUNES)
+        out.append({"vis": f.away_team, "loc": f.home_team, "fecha": f.gameday,
+                    "dia_es": DIA_ES.get(dia, dia), "previa": d_previa, "post": d_post})
+    return out
+
+
+DIA_ES = {"Tuesday": "martes", "Wednesday": "miércoles", "Friday": "viernes",
+          "Saturday": "sábado"}
+MARTES_, MIERCOLES_ = 5, 6
+
+
 def dia_de(sec):
     """Indice del dia de publicacion segun el titulo. Las tarjetas 'SIN POST'
     son partidos: el 01 es el TNF (viernes) y el resto van con el lunes."""
@@ -237,6 +276,10 @@ def orden(indexada):
     fichero: 01_, 02_... por kickoff, luego dato_semana, power_rankings...).
     Los posts sin imagen van al final de su dia, en el orden del markdown."""
     i, sec = indexada
+    # El post del Monday Night abre SIEMPRE el martes, delante de Contenders
+    # y de lo que haya (Luis, 24-nov-2026)
+    if "monday night" in sec["titulo"].lower() and not sec.get("hueco"):
+        return (dia_de(sec), -1, "", i)
     # Hilo numerado ("Manning Bot 1/7", "2/7"...) con imagen en algun tuit:
     # todos juntos, donde caeria su imagen, y en el orden de su numero
     # (01-oct-2026: si no, los tuits sin imagen se iban al final del dia)
@@ -272,6 +315,7 @@ def construir(md, dir_semana, season, week, imagenes=None):
     # post: la cola es un espejo de la carpeta (el 15-sep-2026 faltaba el
     # BAL@IND por estar ya publicado y no habia forma de saberlo mirando)
     usadas = {i.lower() for s in secciones for i in s["imagenes"]}
+    raros = {(p["vis"], p["loc"]): p for p in partidos_raros(season, week)}
     for f in sorted((os.path.basename(v) for v in imagenes.values()), key=str.lower):
         m = re.match(r"(\d\d)_2_ficha_([A-Z]+)_vs_([A-Z]+)_", f)
         if not m or f.lower() in usadas:
@@ -279,11 +323,45 @@ def construir(md, dir_semana, season, week, imagenes=None):
         resumen = f.replace("_2_ficha_", "_1_resumen_")
         titulo = (f"Análisis del TNF — {m.group(2)} vs {m.group(3)}"
                   if m.group(1) == "01" else f"SIN POST — {m.group(2)} vs {m.group(3)}")
-        secciones.append({"titulo": titulo,
-                          "imagenes": [resumen, f], "posts": [], "hueco": True})
+        hueco = {"titulo": titulo, "imagenes": [resumen, f], "posts": [], "hueco": True}
+        raro = raros.get((m.group(2), m.group(3)))
+        if raro:
+            # partido de miercoles/viernes/sabado: su post, el dia que toca
+            hueco["dia"] = raro["post"]
+            hueco["titulo"] = (f"{DIAS[raro['post']][1]} — PENDIENTE: post del ganador "
+                               f"de {m.group(2)} @ {m.group(3)} ({raro['dia_es']} {raro['fecha']})")
+            hueco["nota"] = ("Partido fuera de jueves/domingo/lunes: ningún batch le "
+                             "escribe el post. Un post desde el ganador (resumen + ficha), "
+                             "verificado como siempre.")
+        secciones.append(hueco)
+    # La PREVIA de cada partido de miercoles/viernes/sabado: tarjeta PENDIENTE
+    # el dia que toca mientras ningun borrador use su PNG (28-nov-2026)
+    for (vis, loc), raro in raros.items():
+        pngs = sorted((os.path.basename(v) for v in imagenes.values()
+                       if re.match(rf"\d\d_preview_{vis}_vs_{loc}_", os.path.basename(v))),
+                      key=str.lower)
+        if any(p.lower() in usadas for p in pngs):
+            continue
+        secciones.append({
+            "titulo": f"{DIAS[raro['previa']][1]} — PENDIENTE: previa de {vis} @ {loc} "
+                      f"({raro['dia_es']} {raro['fecha']})",
+            "imagenes": pngs, "posts": [], "hueco": True, "dia": raro["previa"],
+            "nota": ("Partido fuera de jueves/domingo/lunes: ningún batch le escribe "
+                     "la previa (ni el hilo del domingo). Se prepara a mano con la "
+                     "Preview de SumerSports leída y sale antes del kickoff.")})
     # Cada dia del calendario tiene al menos una tarjeta: si nadie ha escrito
-    # su post, sale PENDIENTE con lo que toca y los PNG que ya haya
-    ocupados = {dia_de(s) for s in secciones if s["posts"] or s.get("hueco")}
+    # su post, sale PENDIENTE con lo que toca y los PNG que ya haya. Las
+    # respuestas a podcasts y lo de los partidos raros no cuentan como la pieza
+    # del dia (28-nov-2026: la del podcast del sabado tapaba el DUELO, y el
+    # sabado solo cuenta como hecho si hay duelo)
+    def es_pieza(s):
+        t = s["titulo"].lower()
+        if "respuesta a" in t or "pendiente:" in t:
+            return False
+        if s.get("dia", dia_de(s)) == SABADO and not s.get("hueco"):
+            return "duelo" in t or any(i.lower().startswith("duelo_") for i in s["imagenes"])
+        return bool(s["posts"] or s.get("hueco"))
+    ocupados = {dia_de(s) for s in secciones if es_pieza(s)}
     for k, (_, nombre) in enumerate(DIAS):
         if k in ocupados:
             continue
@@ -572,7 +650,12 @@ def main():
     # Las respuestas a podcasts (22-oct-2026) las deja podcasts_auto.py ya en la
     # carpeta de la cola de HOY: un jueves, su "## JUEVES" es de esta semana
     def quieto(f):
-        return f in QUIETOS or f.startswith("borradores_podcast_")
+        # Previas sueltas de un partido de miércoles (GB @ LA, 25-nov-2026):
+        # su "## JUEVES" es de esta semana, como el de borradores_jueves.md
+        return (f in QUIETOS or f.startswith("borradores_podcast_")
+                or f.startswith("borradores_previa_")
+                # y el post del ganador de ese partido de miércoles (26-nov-2026)
+                or f.startswith("borradores_partido_"))
     trozos = [solo_jueves(io.open(o, encoding="utf-8").read(), False)
               if not quieto(os.path.basename(o))
               else io.open(o, encoding="utf-8").read() for o in origenes]

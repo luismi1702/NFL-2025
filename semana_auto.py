@@ -182,11 +182,13 @@ def paso(nombre, args, stdin_text=None, captura=None, timeout=1200,
         return False
 
 
-def borradores(txt_dir, W, prompt_file="borradores_prompt.md"):
+def borradores(txt_dir, W, prompt_file="borradores_prompt.md", extra=None):
     """Redaccion de borradores con `claude -p` (sin publicar nada).
 
     prompt_file: el lunes usa `borradores_prompt_lunes.md` (posts de partido a
     partir de destacados.txt); el martes, el de siempre.
+    extra: {marcador: texto} que se sustituye ademas en el prompt (el viernes,
+    {PARTIDOS}: la lista de partidos de anoche).
     """
     import shutil
     from datetime import date
@@ -199,6 +201,8 @@ def borradores(txt_dir, W, prompt_file="borradores_prompt.md"):
     prompt = (plantilla.replace("{DIR}", txt_dir.replace(os.sep, "/"))
                        .replace("{W}", str(W))
                        .replace("{FECHA}", str(date.today())))
+    for marca, valor in (extra or {}).items():
+        prompt = prompt.replace("{" + marca + "}", valor)
     # Si queda un borrador de una corrida anterior de esta misma semana, fuera:
     # su mera existencia contaria como exito aunque claude no escribiera nada
     # Cada dia en su fichero: cuando compartian borradores_posts.md, el batch
@@ -504,6 +508,10 @@ def boletin(SEASON, tipo=None):
                     paso(f"previas semana {W} (PNG del TNF)",
                          ["Previas.py", "--season", str(SEASON), "--week", str(W)],
                          stdin_text="j\n\n\n")
+                    # Quien jugo de QB cada semana, del PBP (22-nov-2026, tras
+                    # "Minnesota llega sin Kyler Murray" con Cousins ya titular)
+                    paso(f"QB por equipo semana {W}",
+                         ["qbs_titulares.py", "--season", str(SEASON), "--week", str(W)])
                     borradores(txt_dir, W, "borradores_prompt_jueves.md")
             # Desbloquea su cola; la Review, ademas, el JUEVES de la jornada
             # siguiente, que ya vive en la cola de W+1 (01-oct-2026)
@@ -799,15 +807,45 @@ def pasos_del_dia(dia, SEASON, W, txt_dir, ok):
         # regenera todo con la jornada entera. FTN no esta todavia.
         # Si nflverse aun no ha subido el TNF, W es la jornada ANTERIOR entera
         # y esto la rehace y escribe el viernes en su carpeta: se para.
-        from pbp_loader import cargar_pbp
+        # THANKSGIVING (26-nov-2026): el control era "si la semana W tiene mas
+        # de 2 partidos, el TNF no ha llegado", y en Thanksgiving la semana
+        # trae 4 (miercoles + tres del jueves) y el batch se paraba sin hacer
+        # nada. Ahora manda el calendario: el ultimo dia con partidos antes de
+        # hoy tiene que ser de la semana W y TODOS sus partidos tienen que
+        # estar ya en el PBP. Esos son "los de anoche": uno un jueves normal,
+        # tres en Thanksgiving. El redactor escribe un post por cada uno.
+        from datetime import date
+        from pbp_loader import cargar_pbp, cargar_calendario, orden_partido
         pbp_w, _ = cargar_pbp(SEASON, columns=["week", "game_id"],
                               solo_reg=False, avisar=False)
-        n_w = pbp_w.loc[pbp_w["week"] == W, "game_id"].nunique()
-        if n_w > 2:
-            log(f"-> viernes: la semana {W} ya tiene {n_w} partidos, el TNF "
-                f"de anoche no esta en el PBP todavia — no se genera nada")
+        en_pbp = set(pbp_w.loc[pbp_w["week"] == W, "game_id"])
+        sch, _ = cargar_calendario(SEASON)
+        sch = sch[(sch["game_type"] == "REG")
+                  & (sch["gameday"] < date.today().isoformat())]
+        if sch.empty:
+            log("-> viernes: el calendario no tiene partidos jugados — no se genera nada")
             ok.append(False)
             return
+        ultimo = sch["gameday"].max()
+        anoche = sch[sch["gameday"] == ultimo]
+        faltan = sorted(set(anoche["game_id"]) - en_pbp)
+        if int(anoche["week"].iloc[0]) != W or faltan:
+            log(f"-> viernes: los partidos del {ultimo} (semana "
+                f"{int(anoche['week'].iloc[0])}) no estan todos en el PBP de la "
+                f"semana {W} (faltan: {', '.join(faltan) or '-'}) — no se genera nada")
+            ok.append(False)
+            return
+        lineas = []
+        for fila in anoche.itertuples(index=False):
+            o = orden_partido(SEASON, W, fila.away_team, fila.home_team)
+            nn = f"{o[0]:02d}" if o else "??"
+            marcador = ""
+            if fila.home_score == fila.home_score and fila.away_score == fila.away_score:
+                marcador = (f" ({fila.away_team} {fila.away_score:.0f} - "
+                            f"{fila.home_team} {fila.home_score:.0f})")
+            lineas.append(f"- `{nn}_` {fila.away_team} @ {fila.home_team}{marcador}")
+        partidos_anoche = "\n".join(sorted(lineas))
+        log(f"-> viernes: {len(anoche)} partido(s) del {ultimo}:\n" + partidos_anoche)
         ok.append(paso("estado de datos", ["estado_datos.py"],
                        captura=os.path.join(txt_dir, "estado_datos.txt")))
         ok.append(resumenes(SEASON, W))
@@ -815,7 +853,8 @@ def pasos_del_dia(dia, SEASON, W, txt_dir, ok):
         ok.append(paso("destacados del TNF",
                        ["destacados.py", "--season", str(SEASON), "--week", str(W)],
                        captura=os.path.join(txt_dir, "destacados_tnf.txt")))
-        ok.append(borradores(txt_dir, W, "borradores_prompt_viernes.md"))
+        ok.append(borradores(txt_dir, W, "borradores_prompt_viernes.md",
+                             extra={"PARTIDOS": partidos_anoche}))
         # Cruces de la jornada (03-oct-2026): los choques y ventajas de cada
         # partido con el charting de FTN, para elegir el duelo del sabado. El
         # PNG del duelo se saca a mano con --partido VIS LOC
@@ -903,6 +942,10 @@ def pasos_del_dia(dia, SEASON, W, txt_dir, ok):
         # Previas.py en previas_numeros_*.txt y busca las bajas en web
         txt_wp = os.path.join(RAIZ, "salidas", str(SEASON), f"w{WP:02d}", "textos")
         os.makedirs(txt_wp, exist_ok=True)
+        # Quien jugo de QB cada semana, del PBP (22-nov-2026: "Minnesota llega
+        # sin Kyler Murray" salio con Cousins ya titular la semana anterior)
+        ok.append(paso("QB por equipo",
+                       ["qbs_titulares.py", "--season", str(SEASON), "--week", str(WP)]))
         ok.append(borradores(txt_wp, WP, "borradores_prompt_domingo.md"))
         # Cada jornada tiene su cola en su carpeta (Luis, 27-sep-2026): nace
         # aqui con las previas y el hilo, y la completan los batch del lunes

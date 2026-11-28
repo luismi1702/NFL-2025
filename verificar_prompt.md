@@ -59,6 +59,15 @@ está mal: por eso existe el punto 0.
    muff del rival que recupera tu equipo no es pérdida tuya).
 4. **Nombres, equipos, rondas de draft, traspasos, lesiones, resultados,
    estadios, récords**: búsqueda web (WebSearch). La memoria está anticuada.
+   **QB y bajas** (22-nov-2026: se publicó "Minnesota llega sin Kyler Murray"
+   con Cousins titular ya la semana anterior, y hubo que borrarlo): si una
+   sección nombra a un QB o cuenta una baja, lanza
+   `python qbs_titulares.py --season S --week W` (W = la jornada del post) y
+   mira quién jugó las últimas semanas. Que la baja sea cierta NO basta: si
+   el sustituto ya jugó la semana anterior, la baja no es noticia y se quita
+   (o se nombra al que juega). Si el equipo lleva `CAMBIO`, ningún dato de
+   temporada se puede presentar como del QB actual ni explicarse por la baja.
+   El QB que juega ESTA jornada se confirma además en web.
 5. **MVPs**: si `mvps_semana.txt` trae un bloque `OJO — ... sin ningun
    defensor acreditado`, mira cada jugada. Si alguna tiene un dueño claro
    (FG o punt bloqueado, safety, fumble…), el reparto tiene un hueco y el MVP
@@ -94,6 +103,9 @@ está mal: por eso existe el punto 0.
   el texto como está. Esa tarjeta seguirá bloqueada; es lo correcto.
 - No toques la cabecera del fichero ni las secciones que ya traen su línea
   `VERIFICADO:`.
+- La línea `IMAGEN:` de cada sección NO se borra ni se sustituye: la
+  `VERIFICADO:` va ENCIMA de ella (24-nov-2026: el MNF y el Power Ranking
+  de la w11 se quedaron sin PNG en la cola).
 
 Al terminar, responde en 5-10 líneas: secciones verificadas, corregidas
 (antes → ahora) y bloqueadas con su motivo.
