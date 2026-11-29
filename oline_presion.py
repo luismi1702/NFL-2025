@@ -9,7 +9,7 @@ import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from pbp_loader import cargar_pbp, cargar_participation, salida, season_cli, sello
+from pbp_loader import cargar_pbp, cargar_participation, salida, season_cli, sello, es_dropback
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 
@@ -70,7 +70,7 @@ print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 to_num(df, ["epa", "qb_hit", "sack"])
 
 # ── Filter ───────────────────────────────────────────────────────────────────
-df = df[(df["play_type"] == "pass") & df["posteam"].notna()].copy()
+df = df[df["play_type"].isin(["pass", "run"]) & es_dropback(df) & df["posteam"].notna()].copy()
 
 # ── Presion real FTN (was_pressure); fallback qb_hit+sack ────────────────────
 try:

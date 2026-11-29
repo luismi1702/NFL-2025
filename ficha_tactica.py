@@ -108,7 +108,7 @@ def metricas(o):
     ru  = o[(o["rush_attempt"] == 1) & (o["qb_scramble"] != 1)]
     pas = o[o["pass_attempt"] == 1]
     scr = o[o["qb_scramble"] == 1]
-    rz  = o[o["yardline_100"] <= 20]
+    rz  = o[o["yardline_100"] < 20]
     uc  = o[o["shotgun"] == 0] if "shotgun" in o.columns else o.iloc[0:0]
 
     expl = (pas["yards_gained"].fillna(0) >= 20).sum() + \

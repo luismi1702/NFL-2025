@@ -21,7 +21,7 @@ Uso (desde la raíz del proyecto):
 import os, sys, argparse, warnings
 import numpy as np
 import pandas as pd
-from pbp_loader import cargar_pbp
+from pbp_loader import cargar_pbp, es_dropback, perdidas, red_zone, series, tercer_down
 
 warnings.filterwarnings("ignore")
 
@@ -41,6 +41,8 @@ PBP_COLS = [
     "yards_after_catch", "air_yards", "cpoe", "tackled_for_loss",
     "passer_player_id", "passer_player_name", "pass_touchdown", "interception",
     "complete_pass", "incomplete_pass",
+    "play_id", "week", "qb_dropback", "fumbled_1_team", "fixed_drive_result",
+    "fumbled_2_team", "fumble_recovery_2_team",
 ]
 
 NUM_COLS = [
@@ -76,23 +78,10 @@ def gen_fullmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
     ypd["yards_play_def"] = ypd["total_yards_allowed"] / ypd["total_plays"].clip(lower=1)
     ypd.rename(columns={"defteam": "team"}, inplace=True)
 
-    # RZ TD% por trips: drive con >=1 jugada dentro de la 20 → ¿acabó en TD?
-    rz_plays = reg[
-        (reg["play_type"].isin(["pass", "run"]) & (reg.get("two_point_attempt", 0) != 1)) & reg["posteam"].notna() &
-        reg["game_id"].notna() & reg["drive"].notna() & (reg["yardline_100"] <= 20)
-    ].copy()
-    rz_drives = rz_plays.groupby(["posteam", "game_id", "drive"]).size().reset_index(name="n")
-    # td_team == posteam: solo TDs del ataque (touchdown a secas incluiria pick-six)
-    drive_tds = (reg[(reg["touchdown"] == 1) & (reg["td_team"] == reg["posteam"])]
-                 .groupby(["posteam", "game_id", "drive"])["touchdown"]
-                 .sum().reset_index(name="drive_tds"))
-    rz_drives = rz_drives.merge(drive_tds, on=["posteam", "game_id", "drive"], how="left")
-    rz_drives["drive_tds"] = rz_drives["drive_tds"].fillna(0)
-    rz_drives["scored_td"] = (rz_drives["drive_tds"] > 0).astype(int)
-    rz_stat = rz_drives.groupby("posteam").agg(
-        rz_trips=("scored_td", "count"), rz_tds=("scored_td", "sum")).reset_index()
-    rz_stat["rz_td_pct"] = rz_stat["rz_tds"] / rz_stat["rz_trips"].clip(lower=1)
-    rz_stat.rename(columns={"posteam": "team"}, inplace=True)
+    # Red zone: definicion unica de pbp_loader (cuadra con ESPN)
+    rz_stat = red_zone(reg).rename(columns={"visitas": "rz_trips", "td": "rz_tds"})
+    rz_stat["rz_td_pct"] = rz_stat["pct"] / 100
+    rz_stat = rz_stat.rename_axis("team").reset_index()
 
     fm = ypd.merge(rz_stat[["team", "rz_trips", "rz_tds", "rz_td_pct"]], on="team", how="outer")
     fm["season"] = yr
@@ -103,9 +92,9 @@ def gen_fullmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
 def gen_epa_type(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
     reg_epa = reg[(reg["play_type"].isin(["pass", "run"]) & (reg.get("two_point_attempt", 0) != 1)) &
                   reg["defteam"].notna() & reg["epa"].notna()]
-    pass_def = reg_epa[reg_epa["play_type"] == "pass"].groupby("defteam")["epa"].mean().reset_index()
+    pass_def = reg_epa[es_dropback(reg_epa)].groupby("defteam")["epa"].mean().reset_index()
     pass_def.columns = ["team", "def_pass_epa"]
-    rush_def = reg_epa[reg_epa["play_type"] == "run"].groupby("defteam")["epa"].mean().reset_index()
+    rush_def = reg_epa[~es_dropback(reg_epa)].groupby("defteam")["epa"].mean().reset_index()
     rush_def.columns = ["team", "def_rush_epa"]
     et = pass_def.merge(rush_def, on="team", how="outer")
     et["season"] = yr
@@ -115,13 +104,11 @@ def gen_epa_type(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
 # ── 3. situational ────────────────────────────────────────────────────────────
 def gen_situational(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
     results = []
+    conv3 = tercer_down(reg)["pct"] / 100
     for team in reg["posteam"].dropna().unique():
         td = reg[reg["posteam"] == team]
+        third_conv = conv3.get(team, np.nan)
         d3 = td[td["down"] == 3]
-        # Definicion oficial: conversiones / (conversiones + fallos), no
-        # first_down sobre todas las jugadas de 3er down (incluia no_play etc.)
-        d3_att = d3["third_down_converted"].sum() + d3["third_down_failed"].sum()
-        third_conv = d3["third_down_converted"].sum() / d3_att if d3_att > 0 else np.nan
         trailing = td[(td["score_differential"] < 0) &
                       (td["play_type"].isin(["pass", "run"]) & (td.get("two_point_attempt", 0) != 1)) & td["epa"].notna()]
         trailing_success = (trailing["epa"] > 0).mean() if len(trailing) > 0 else np.nan
@@ -169,20 +156,10 @@ def gen_explosive(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
 
 # ── 5. rz_def: Red Zone TD% defensivo ────────────────────────────────────────
 def gen_rz_def(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
-    rz_p = reg[(reg["play_type"].isin(["pass", "run"]) & (reg.get("two_point_attempt", 0) != 1)) &
-               reg["defteam"].notna() & (reg["yardline_100"] <= 20)]
-    rz_d = rz_p.groupby(["defteam", "game_id", "drive"]).size().reset_index(name="n")
-    # td_team == posteam: solo TDs del ataque rival (excluye pick-six propios)
-    dtds = (reg[(reg["touchdown"] == 1) & (reg["td_team"] == reg["posteam"])]
-            .groupby(["posteam", "game_id", "drive"])["touchdown"]
-            .sum().reset_index(name="drive_tds"))
-    rz_d = rz_d.merge(dtds.rename(columns={"posteam": "off_team"}),
-                      on=["game_id", "drive"], how="left")
-    rz_d["scored_td"] = (rz_d["drive_tds"] > 0).fillna(False).astype(int)
-    rz_def_df = rz_d.groupby("defteam").agg(
-        rz_trips_def=("scored_td", "count"), rz_tds_allowed=("scored_td", "sum")).reset_index()
-    rz_def_df["rz_td_pct_def"] = rz_def_df["rz_tds_allowed"] / rz_def_df["rz_trips_def"].clip(lower=1)
-    rz_def_df.rename(columns={"defteam": "team"}, inplace=True)
+    rz_def_df = red_zone(reg, "defteam").rename(
+        columns={"visitas": "rz_trips_def", "td": "rz_tds_allowed"})
+    rz_def_df["rz_td_pct_def"] = rz_def_df.pop("pct") / 100
+    rz_def_df = rz_def_df.rename_axis("team").reset_index()
     rz_def_df["season"] = yr
     return rz_def_df
 
@@ -190,6 +167,11 @@ def gen_rz_def(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
 # ── 6. newmetrics: penalidades, success rate, QB hits, YAC, 4th down... ───────
 def gen_newmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
     reg = reg[reg["posteam"].notna()].copy()
+    _per = perdidas(reg)
+    fum_perdidos = _per[_per["tipo"] == "fumble"].groupby("equipo").size()
+    _res = reg.groupby(["game_id", "fixed_drive"])["fixed_drive_result"].first().rename("res")
+    _ser = series(reg).merge(_res, on=["game_id", "fixed_drive"], how="left")
+    con_puntos = _ser["res"].isin(["Touchdown", "Field goal"]).groupby(_ser["posteam"]).mean()
     # OJO: cpoe, air_yards y yards_after_catch NO se rellenan con 0 — son NaN
     # en sacks/jugadas sin dato y rellenarlos sesgaba las medias hacia 0.
     # El .mean() de pandas ya ignora NaN.
@@ -216,7 +198,7 @@ def gen_newmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
         sr_def = plays_def["success"].mean() if len(plays_def) else np.nan
         qb_hits_def = plays_def["qb_hit"].sum() if len(plays_def) else np.nan
         sacks_def   = plays_def["sack"].sum()   if len(plays_def) else np.nan
-        fumbles_lost_off = off["fumble_lost"].sum()
+        fumbles_lost_off = int(fum_perdidos.get(team, 0))
 
         fd_attempts = off["fourth_down_converted"].sum() + off["fourth_down_failed"].sum()
         fd_conv_rate = off["fourth_down_converted"].sum() / fd_attempts if fd_attempts > 0 else np.nan
@@ -226,13 +208,7 @@ def gen_newmetrics(reg: pd.DataFrame, yr: int) -> pd.DataFrame:
         air_avg  = passes_off["air_yards"].mean()         if len(passes_off) else np.nan
         cpoe_avg = passes_off["cpoe"].mean()              if len(passes_off) else np.nan
 
-        if "fixed_drive" in off.columns:
-            # fixed_drive se reinicia cada partido: agrupar tambien por game_id
-            # (agrupar solo por fixed_drive colapsaba ~180 drives en ~25)
-            drives = off.groupby(["game_id", "fixed_drive"]).first()
-            drive_score_rate = drives["drive_ended_with_score"].mean()
-        else:
-            drive_score_rate = np.nan
+        drive_score_rate = con_puntos.get(team, np.nan)
 
         tfl_def = plays_def["tackled_for_loss"].sum() if len(plays_def) else np.nan
 

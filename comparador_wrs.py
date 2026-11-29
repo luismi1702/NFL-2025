@@ -114,9 +114,9 @@ def compute_wr_metrics(wr_df):
     # 4. aDOT — average depth of target (air yards per target)
     adot = wr_df["air_yards"].mean() if has_air else float("nan")
 
-    # 5. EPA zona roja (yardline_100 <= 20)
+    # 5. EPA zona roja (yardline_100 < 20)
     if has_yardline:
-        rz = wr_df[wr_df["yardline_100"] <= 20]["epa"]
+        rz = wr_df[wr_df["yardline_100"] < 20]["epa"]
         epa_rz = rz.mean() if len(rz) >= 5 else float("nan")
     else:
         epa_rz = float("nan")

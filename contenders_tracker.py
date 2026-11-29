@@ -42,33 +42,21 @@ PBP_URL      = ("https://github.com/nflverse/nflverse-data/releases/download/"
                 "pbp/play_by_play_{season}.csv.gz")
 TEAM_MAP     = {"OAK": "LV", "SD": "LAC", "STL": "LA", "JAC": "JAX"}
 
-PBP_COLS = [
-    "week", "season_type", "posteam", "defteam", "play_type",
-    "epa", "yards_gained", "success",
-    "complete_pass", "incomplete_pass", "interception", "fumble_lost",
-    "third_down_converted", "third_down_failed", "sack",
-    "fixed_drive", "drive_ended_with_score", "two_point_attempt",
-]
-
 # ── UMBRALES (peor campeon 2015-2025, conteos = ritmo 17 partidos) ─────────────
-# Recalibrados 2026-06 con las definiciones autosuficientes de este script
-# (sacks/YPA oficiales desde PBP): cada umbral = valor del peor campeon con
-# pequeño margen flotante. Peores campeones: KC19 (def_epa -0.0158),
-# TB20 (pts cedidos pace 377.2), LA21 (3er down 0.4104), PHI24 (sacks 45),
-# NE18 (yds/jugada 5.7809).
+# Cada umbral = valor del peor campeon con un pequeño margen. Un empate cuenta
+# como media victoria.
 THRESHOLDS = {
     "wins_pace":        {"umbral": 11.00,  "lb": False, "label": "Victorias (ritmo)"},
     "ptdiff_pace":      {"umbral": 59.00,  "lb": False, "label": "Dif. puntos (ritmo)"},
-    # def_epa recalibrado 2026-11-18 sin conversiones de dos puntos: peor
-    # campeon KC19 pasa de -0.0158 a -0.0131 (lab/recalibrar_contenders_2pt.py)
-    "def_epa":          {"umbral": -0.012, "lb": True,  "label": "EPA defensivo"},
+    # def_epa, ypa y drive_score_rate recalibrados 2026-11-29 con las
+    # definiciones unicas de pbp_loader (lab/recalibrar_contenders_definiciones.py):
+    # KC19 -0.0068, KC23 6.9024 y DEN15 0.3116
+    "def_epa":          {"umbral": -0.006, "lb": True,  "label": "EPA defensivo"},
     "pts_allowed_pace": {"umbral": 378.00, "lb": True,  "label": "Pts cedidos (ritmo)"},
     "def_third_conv":   {"umbral": 0.415,  "lb": True,  "label": "3er down cedido"},
     "pts_scored_pace":  {"umbral": 355.00, "lb": False, "label": "Pts anotados (ritmo)"},
-    "ypa":              {"umbral": 6.91,   "lb": False, "label": "Yds/intento pase"},
-    # drive_score_rate recalibrado 2026-07: definicion corregida (drives por
-    # (week, fixed_drive)); peor campeon DEN15 (0.3204)
-    "drive_score_rate": {"umbral": 0.3184, "lb": False, "label": "% drives con puntos"},
+    "ypa":              {"umbral": 6.90,   "lb": False, "label": "Yds/intento pase"},
+    "drive_score_rate": {"umbral": 0.311, "lb": False, "label": "% drives con puntos"},
     "turnovers_def_pace":{"umbral": 17.00, "lb": False, "label": "Turnovers forzados (ritmo)"},
     "sacks_allowed_pace":{"umbral": 45.50, "lb": True,  "label": "Sacks permitidos (ritmo)"},
     "success_rate_def": {"umbral": 0.45,   "lb": True,  "label": "Success rate DEF"},
@@ -129,26 +117,14 @@ def load_schedules() -> pd.DataFrame:
     return sch
 
 
-def load_pbp(season: int, last_played_week: int) -> pd.DataFrame:
-    """PBP REG de la temporada. Re-descarga solo si el cache va por detras
-    de la ultima semana jugada segun schedules."""
-    cache = os.path.join(CACHE, f"pbp_contenders_{season}.parquet")
-    if os.path.exists(cache):
-        pbp = pd.read_parquet(cache)
-        if pbp["week"].max() >= last_played_week:
-            return pbp
-        print(f"Cache PBP {season} llega a semana {int(pbp['week'].max())}, "
-              f"jugada la {last_played_week} — actualizando...")
-    print(f"Descargando PBP {season}...")
-    raw = pd.read_csv(PBP_URL.format(season=season), low_memory=False,
-                      compression="infer", usecols=lambda c: c in PBP_COLS)
-    for c in PBP_COLS:
-        if c not in ("season_type", "posteam", "defteam", "play_type") and c in raw.columns:
-            raw[c] = pd.to_numeric(raw[c], errors="coerce")
-    pbp = raw[raw["season_type"] == "REG"].copy()
-    pbp["posteam"] = pbp["posteam"].replace(TEAM_MAP)
-    pbp["defteam"] = pbp["defteam"].replace(TEAM_MAP)
-    pbp.to_parquet(cache, index=False)
+def load_pbp(season: int) -> pd.DataFrame:
+    """PBP REG con la carga comun. Este script tenia su propio cache, que solo
+    miraba si la semana ya estaba: con la jornada a medias se quedaba sin el
+    resto de partidos (29-nov-2026)."""
+    from pbp_loader import cargar_pbp
+    pbp, _ = cargar_pbp(season, avisar=False)
+    for c in ("posteam", "defteam", "fumbled_1_team", "fumbled_2_team", "fumble_recovery_2_team", "td_team"):
+        pbp[c] = pbp[c].replace(TEAM_MAP)
     return pbp
 
 
@@ -161,13 +137,13 @@ def compute(sch: pd.DataFrame, season: int, max_week: int):
         print(f"ERROR: Sin datos para {season} semana {max_week}")
         sys.exit(1)
 
-    # ── Wins, puntos, diferencial (de schedules)
+    # ── Wins, puntos, diferencial (de schedules). Un empate es media victoria
     home = reg[["week","home_team","home_score","away_score"]].copy()
     home.columns = ["week","team","pf","pa"]
     away = reg[["week","away_team","away_score","home_score"]].copy()
     away.columns = ["week","team","pf","pa"]
     games = pd.concat([home, away])
-    games["won"] = (games["pf"] > games["pa"]).astype(int)
+    games["won"] = (games["pf"] > games["pa"]) + 0.5 * (games["pf"] == games["pa"])
 
     sc = games.groupby("team").agg(
         wins=("won","sum"),
@@ -183,59 +159,43 @@ def compute(sch: pd.DataFrame, season: int, max_week: int):
     sc["ptdiff_pace"]       = sc["pt_diff"]     / sc["gp"] * 17
 
     # ── Metricas PBP (acumuladas hasta max_week)
-    pbp = load_pbp(season, int(reg["week"].max()))
+    from pbp_loader import intentos_pase, perdidas, series, sin_2pt, tercer_down
+    pbp = load_pbp(season)
     pbp = pbp[pbp["week"] <= max_week]
     pr  = pbp[(pbp["play_type"].isin(["pass", "run"]) & (pbp.get("two_point_attempt", 0) != 1))]
 
-    # EPA def, 3er down cedido, turnovers forzados — por semana y luego agregado,
-    # misma definicion que los game logs de Manning_bot con la que se calibraron los umbrales
-    weekly = []
-    for (week, team), d in pr.groupby(["week", "defteam"]):
-        weekly.append({
-            "week": week, "team": team,
-            "def_epa": d["epa"].mean(),
-            "def_third_conv": d["third_down_converted"].sum() /
-                              max(1, d["third_down_converted"].sum() + d["third_down_failed"].sum()),
-            "turnovers_def": d["interception"].sum() + d["fumble_lost"].sum(),
-        })
-    wk = pd.DataFrame(weekly)
-    gl_agg = wk.groupby("team").agg(
-        def_epa        = ("def_epa",        "mean"),
-        def_third_conv = ("def_third_conv", "mean"),
-        turnovers_def  = ("turnovers_def",  "sum"),
-        gp_gl          = ("week",           "count"),
-    ).reset_index()
-    gl_agg["turnovers_def_pace"] = gl_agg["turnovers_def"] / gl_agg["gp_gl"] * 17
-
-    ts = sc.merge(gl_agg, on="team", how="left")
+    # EPA def y exito: media de todas las jugadas. 3er down y perdidas:
+    # definiciones unicas de pbp_loader (recalibrado 29-nov-2026)
+    gl_agg = sc[["team", "gp"]].merge(
+        pr.groupby("defteam")["epa"].mean().rename("def_epa"), left_on="team", right_index=True, how="left")
+    gl_agg["def_third_conv"] = gl_agg["team"].map(tercer_down(pbp, "defteam")["pct"] / 100)
+    gl_agg["turnovers_def_pace"] = (gl_agg["team"].map(perdidas(pbp).groupby("rival").size()).fillna(0)
+                                    / gl_agg["gp"] * 17)
+    ts = sc.merge(gl_agg.drop(columns="gp"), on="team", how="left")
 
     # ── YPA y sacks permitidos (estilo oficial: intentos sin sacks)
-    passes = pr[pr["play_type"] == "pass"]
-    qbt = passes.groupby("posteam").agg(
-        completions = ("complete_pass",   "sum"),
-        incompletes = ("incomplete_pass", "sum"),
-        ints        = ("interception",    "sum"),
-        sacks_taken = ("sack",            "sum"),
-        pass_yards  = ("yards_gained",    lambda s: s[passes.loc[s.index, "complete_pass"] == 1].sum()),
-    ).reset_index().rename(columns={"posteam": "team"})
-    qbt["pass_att"] = qbt["completions"] + qbt["incompletes"] + qbt["ints"]
-    qbt["ypa"]      = qbt["pass_yards"] / qbt["pass_att"].clip(lower=1)
-    qbt = qbt.merge(sc[["team", "gp"]], on="team", how="left")
+    filas = []
+    for team, o in sin_2pt(pbp).groupby("posteam"):
+        filas.append({"team": team, "pass_att": intentos_pase(o)[1],
+                      "pass_yards": o["passing_yards"].sum(), "sacks_taken": o["sack"].sum()})
+    qbt = pd.DataFrame(filas).merge(sc[["team", "gp"]], on="team", how="left")
+    qbt["ypa"] = qbt["pass_yards"] / qbt["pass_att"].clip(lower=1)
     qbt["sacks_allowed_pace"] = qbt["sacks_taken"] / qbt["gp"].clip(lower=1) * 17
     ts = ts.merge(qbt[["team","ypa","sacks_allowed_pace"]], on="team", how="left")
 
     # ── drive_score_rate, success_rate_def, yards_play_def
+    # Drives con puntos: TD o field goal del ataque, con el equipo de la serie
+    # bien asignado (pbp_loader.series)
+    ser = series(pbp)
+    res = pbp.groupby(["game_id", "fixed_drive"])["fixed_drive_result"].first().rename("res")
+    ser = ser.merge(res, on=["game_id", "fixed_drive"], how="left")
+    con_puntos = ser["res"].isin(["Touchdown", "Field goal"]).groupby(ser["posteam"]).mean()
     rows = []
     for team in pr["posteam"].dropna().unique():
-        off = pbp[pbp["posteam"] == team]
         plays_def = pr[pr["defteam"] == team]
-        # Un equipo juega max 1 partido/semana → (week, fixed_drive) identifica
-        # cada drive sin game_id (fixed_drive se reinicia cada partido).
-        # Umbral recalibrado con esta definicion (lab/patch_caches_drive_score.py).
-        drives = off.groupby(["week", "fixed_drive"]).first()
         rows.append({
             "team": team,
-            "drive_score_rate": drives["drive_ended_with_score"].fillna(0).mean(),
+            "drive_score_rate": con_puntos.get(team, np.nan),
             "success_rate_def": plays_def["success"].fillna(0).mean() if len(plays_def) else np.nan,
             "yards_play_def":   plays_def["yards_gained"].sum() / max(1, plays_def["yards_gained"].notna().sum()),
         })

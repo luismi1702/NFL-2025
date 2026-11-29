@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
-from pbp_loader import cargar_pbp, salida, season_cli, sello
+from pbp_loader import cargar_pbp, salida, season_cli, sello, es_dropback
 from matplotlib.colors import Normalize, LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -121,7 +121,7 @@ plays = raw[
 ].copy()
 plays["bin5"]    = plays["score_differential"].apply(lambda s: assign_bin(s, BINS5))
 plays["bin3"]    = plays["score_differential"].apply(lambda s: assign_bin(s, BINS3))
-plays["is_pass"] = (plays["play_type"] == "pass").astype(int)
+plays["is_pass"] = es_dropback(plays).astype(int)
 plays            = plays[plays["bin5"].notna()]
 
 # Jugadas de 4th down para decisiones

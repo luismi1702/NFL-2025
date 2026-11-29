@@ -11,7 +11,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
-from pbp_loader import cargar_pbp, salida, season_cli, week_cli, orden_partido, sello
+from pbp_loader import (cargar_pbp, salida, season_cli, week_cli, orden_partido, sello,
+                        sin_2pt, es_dropback, tercer_down, series, perdidas)
 from estilo import (lienzo, guardar, antetitulo, titular, tarjeta, poner_logo, etiqueta,
                     linea_h, color_equipo, colores_pareja, color_rango, num, pie as pie_fn, L, R, TXT,
                     FG, GRIS1, GRIS2, DISP, cabecera, Y_BAJO_CABECERA)
@@ -52,23 +53,13 @@ def to_num(df, cols):
     return df
 
 # --------- Cálculo ofensivo / defensivo ----------
-def tercer_down(df: pd.DataFrame, col: str) -> pd.DataFrame:
-    """Conversiones en 3er down por equipo (col = posteam o defteam), con las
-    marcas de nflverse: un 3er down cuenta si acaba convertido o fallado."""
-    t = df[(df["third_down_converted"] == 1) | (df["third_down_failed"] == 1)]
-    g = t.groupby(col)["third_down_converted"].agg(hechos="sum", intentos="size")
-    g["pct"] = g["hechos"] / g["intentos"] * 100
-    return g
-
-
 def jugadas_epa(df: pd.DataFrame) -> pd.DataFrame:
     """Pases y carreras sin conversiones de dos puntos (nflverse les da EPA de
     +-1) y con el pase separado de la carrera como manda la regla del
     18-nov-2026: pase = dropbacks (con sacks y scrambles), carrera = diseñadas.
     Previas.py se quedo sin ella hasta el 29-nov-2026."""
-    sub = df[df["play_type"].isin(["pass", "run"])
-             & (pd.to_numeric(df["two_point_attempt"], errors="coerce").fillna(0) != 1)].copy()
-    sub["es_pase"] = (pd.to_numeric(sub["qb_dropback"], errors="coerce").fillna(0) == 1)                      | sub["play_type"].eq("pass")
+    sub = sin_2pt(df[df["play_type"].isin(["pass", "run"])]).copy()
+    sub["es_pase"] = es_dropback(sub)
     return sub
 
 
@@ -103,63 +94,8 @@ def compute_defense(df: pd.DataFrame) -> pd.DataFrame:
 
 # --------- Drives: RZ y %RedZone ----------
 def compute_drive_level(df: pd.DataFrame):
-    # Sin serie asignada (algún extra point suelto) no es una visita: con
-    # dropna=False contaba como una serie más (19-oct-2026: SF salía 19/22
-    # en la red zone y eran 19/21)
-    dsub = df[df["posteam"].notna() & df["drive"].notna()].copy()
-    for col in ["game_id","drive","posteam","defteam","yardline_100","touchdown","td_team"]:
-        if col not in dsub.columns:
-            dsub[col] = np.nan
-    to_num(dsub, ["yardline_100","posteam_score_pre","posteam_score_post"])
-
-    groups = dsub.groupby(["game_id","drive"], dropna=False, sort=False)
-    recs = []
-    for (gid, drv), g in groups:
-        # El equipo de la serie es el de su primera jugada de scrimmage, no el
-        # de la primera fila: en un onside kick recuperado la serie arranca con
-        # el kickoff, que nflverse da al que recibe (KC @ ATL, sem. 10 de 2026:
-        # la visita de ATL se le apuntaba a KC; lo cazo cruce_externo.py)
-        jug = g[g["play_type"].isin(["pass", "run", "field_goal", "no_play",
-                                     "qb_kneel", "qb_spike", "punt"])]
-        if "play_id" in jug.columns:
-            jug = jug.sort_values("play_id")
-        primera = (jug if len(jug) else g).iloc[0]
-        posteam, defteam = primera["posteam"], primera["defteam"]
-        if pd.isna(posteam):
-            continue
-        start_y = g["yardline_100"].iloc[0] if "yardline_100" in g.columns else np.nan
-        start_y = np.clip(start_y, 1, 99) if pd.notna(start_y) else np.nan
-        # Visita = alguna jugada de scrimmage (castigos incluidos) DENTRO de
-        # la 20 (de la 19 hacia dentro, como la NFL y ESPN), sin nada de lo
-        # que viene tras el TD: el extra point (yardline_100=15) hacia visita
-        # a todo TD de lejos (13-nov-2026: SF salia 25/28 y era 20/23; NE
-        # 21/32 y era 12/23). Cuadra con ESPN en los 272 equipo-partido de
-        # las sem. 1-9 de 2026 (lab/verificacion/rz_fix_vs_espn.py)
-        sc = g.sort_values("play_id") if "play_id" in g.columns else g
-        _td = sc.index[pd.to_numeric(sc["touchdown"], errors="coerce").fillna(0) == 1]
-        if len(_td):
-            sc = sc.loc[:_td[0]]
-        if "play_type" in sc.columns:
-            sc = sc[sc["play_type"].isin(["pass", "run", "field_goal", "no_play",
-                                          "qb_kneel", "qb_spike", "punt"])]
-        if "two_point_attempt" in sc.columns:
-            sc = sc[pd.to_numeric(sc["two_point_attempt"], errors="coerce").fillna(0) != 1]
-        min_y   = sc["yardline_100"].min() if len(sc) else np.nan
-        entered_rz = (pd.notna(min_y) and (min_y < 20))
-
-        if "td_team" in g.columns:
-            td_for = g["td_team"].astype(str).eq(str(posteam)).any()
-        else:
-            td_for = (g["touchdown"].fillna(False) & g["posteam"].astype(str).eq(str(posteam))).any()
-
-        recs.append({
-            "game_id": gid, "drive": drv,
-            "posteam": posteam, "defteam": defteam,
-            "start_yardline_100": start_y,
-            "entered_rz": entered_rz,
-            "td_for": td_for
-        })
-    return pd.DataFrame.from_records(recs)
+    """Una fila por serie, con la definicion unica de pbp_loader.series()."""
+    return series(df).rename(columns={"rz": "entered_rz", "td": "td_for"})
 
 def compute_redzone_metrics(drv_df: pd.DataFrame):
     rz = drv_df[drv_df["entered_rz"]].copy()
@@ -471,7 +407,7 @@ def construir_radar(d, season, semana):
         "Carrera en 1er down": (run & (p.down == 1), "1er down", "all", None),
         "3er down corto (1-3 yardas)": ((p.down == 3) & (p.ydstogo <= 3), "3er down", "all", None),
         "3er down largo (7+ yardas)": ((p.down == 3) & (p.ydstogo >= 7), "3er down", "all", None),
-        "Zona roja": (p.yardline_100 <= 20, "zona roja", "all", None),
+        "Zona roja": (p.yardline_100 < 20, "zona roja", "all", None),
         "Dentro de la yarda 10": (p.yardline_100 <= 10, "zona roja", "all", None),
         "Pase desde shotgun": (db & (p.shotgun == 1), "formacion pase", "db", "of"),
         "Pase desde bajo centro": (db & (p.shotgun == 0), "formacion pase", "db", "of"),
@@ -554,16 +490,14 @@ def construir_radar(d, season, semana):
                       fam=fam, base=base, elige=elige)
 
     # Series: three-and-outs, perdidas y series con puntos
-    # Las jugadas de scrimmage van delante para que el equipo de la serie no
-    # salga del kickoff (onside recuperado; ver compute_drive_level)
-    _s = d[d.posteam.notna() & d.fixed_drive.notna()]
-    _s = _s.assign(_saque=_s.play_type.isin(["kickoff", "extra_point"]) | _s.play_type.isna()).sort_values(
-        ["game_id", "fixed_drive", "_saque", "play_id"])
-    ser = _s.groupby(["game_id", "fixed_drive"]).agg(
-        posteam=("posteam", "first"), defteam=("defteam", "first"),
+    # Equipo de la serie y perdidas: definiciones unicas de pbp_loader
+    _info = d[d.fixed_drive.notna()].groupby(["game_id", "fixed_drive"]).agg(
         res=("fixed_drive_result", "first"), fd=("drive_first_downs", "first")).reset_index()
+    ser = series(d).merge(_info, on=["game_id", "fixed_drive"], how="left")
+    _p = perdidas(d)
+    _p = set(zip(_p.game_id, d.loc[_p.index, "fixed_drive"], _p.equipo))
     ser["tao"] = (ser.res == "Punt") & (ser.fd == 0)
-    ser["perdida"] = ser.res.isin(["Turnover", "Opp touchdown"])
+    ser["perdida"] = [k in _p for k in zip(ser.game_id, ser.fixed_drive, ser.posteam)]
     ser["puntos"] = ser.res.isin(["Touchdown", "Field goal"])
     dbs = p[p.db].assign(sack=lambda x: x.sack == 1)
     # (nombre, tabla, columna, unidad, familia, ¿en ataque mas es mejor?)

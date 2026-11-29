@@ -30,7 +30,8 @@ import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
-from pbp_loader import cargar_pbp, cargar_participation, cargar_ftn, salida, season_cli, sello
+from pbp_loader import (cargar_pbp, cargar_participation, cargar_ftn, salida, season_cli, sello,
+                        es_dropback, perdidas, red_zone, series, tercer_down)
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -232,8 +233,9 @@ if off.empty:
     raise SystemExit(f"No se encontraron jugadas para {team}.")
 print(f"{team} — jugadas ofensivas: {len(off):,}  |  defensivas: {len(defn):,}")
 
-pases_lg    = all_plays[all_plays["play_type"] == "pass"]
-carreras_lg = all_plays[all_plays["play_type"] == "run"]
+_db         = es_dropback(all_plays)
+pases_lg    = all_plays[_db]      # dropbacks, con los scrambles
+carreras_lg = all_plays[~_db]     # carreras diseñadas
 
 
 # ── SECCIONES DEL INFORME ─────────────────────────────────────────────────────
@@ -344,20 +346,14 @@ def metricas_extra(es_off):
             uso=100.0, es_pct=label.endswith("%")))
 
     # Zona roja
-    rz = p[p["yardline_100"].le(20)]
+    rz = p[p["yardline_100"].lt(20)]
     añadir("EPA en zona roja", rz.groupby(col)["epa"].mean(), es_off,
            rz.groupby(col).size())
 
     # 3er down y 4º down
     for down, etiqueta, minimo in ((3, "3er down %", 40), (4, "4º down %", 12)):
-        d = p[p["down"] == down]
-        conv = pd.to_numeric(d.get(f"{'third' if down==3 else 'fourth'}_down_converted"),
-                             errors="coerce")
-        if conv is None or conv.isna().all():
-            continue
-        d = d.assign(_c=conv.fillna(0))
-        añadir(etiqueta, d.groupby(col)["_c"].mean() * 100, es_off,
-               d.groupby(col).size(), min_n=minimo)
+        d = tercer_down(pbp, col, down)   # oficial: con los convertidos por castigo
+        añadir(etiqueta, d["pct"], es_off, d["intentos"], min_n=minimo)
 
     # Jugadas explosivas (pase 15+, carrera 10+)
     y = pd.to_numeric(p["yards_gained"], errors="coerce")
@@ -367,11 +363,12 @@ def metricas_extra(es_off):
            es_off, p.groupby(col).size(), min_n=200)
 
     # Turnovers: EPA de intercepciones y balones sueltos perdidos
-    to = p[(pd.to_numeric(p["interception"], errors="coerce").fillna(0) == 1) |
-           (pd.to_numeric(p["fumble_lost"], errors="coerce").fillna(0) == 1)]
+    # (de quien suelta el balón, incluidos los retornos)
+    to = perdidas(pbp)
+    to_col = "equipo" if es_off else "rival"
     if len(to):
-        añadir("EPA en turnovers", to.groupby(col)["epa"].sum(), es_off,
-               to.groupby(col).size(), min_n=8)
+        añadir("EPA en turnovers", to.groupby(to_col)["epa"].sum(), es_off,
+               to.groupby(to_col).size(), min_n=8)
 
     # Play-action (solo lado ofensivo: es una decisión propia)
     if es_off and "is_play_action" in p.columns:
@@ -438,10 +435,8 @@ def metricas_extra(es_off):
                False, p.groupby(col).size(), min_n=200)
 
     # Red zone TD%: el resultado concreto, distinto del EPA en zona roja
-    if "touchdown" in p.columns:
-        rz_td = rz.assign(_t=pd.to_numeric(rz["touchdown"], errors="coerce").fillna(0))
-        añadir("TD% en zona roja", rz_td.groupby(col)["_t"].mean() * 100, es_off,
-               rz.groupby(col).size(), min_n=40)
+    _rz = red_zone(pbp, col)      # TD por VISITA, como la NFL y ESPN
+    añadir("TD% en zona roja", _rz["pct"], es_off, _rz["visitas"], min_n=15)
 
     # Two-minute: últimos 2 minutos de cada mitad
     if "half_seconds_remaining" in p.columns:
@@ -458,20 +453,16 @@ def metricas_extra(es_off):
 
     # Three-and-out: series que acaban sin primer down
     if "fixed_drive" in p.columns:
-        d = p.dropna(subset=["fixed_drive"])
-        por_drive = d.groupby([col, "game_id", "fixed_drive"]).agg(
-            jugadas=("epa", "size"),
-            primeros=("first_down", lambda s: pd.to_numeric(s, errors="coerce").fillna(0).sum()))
-        tres = (por_drive["primeros"] == 0) & (por_drive["jugadas"] <= 3)
-        añadir("Three-and-out %", tres.groupby(level=0).mean() * 100,
-               not es_off, por_drive.groupby(level=0).size(), min_n=80)
+        _info = pbp.groupby(["game_id", "fixed_drive"]).agg(
+            res=("fixed_drive_result", "first"), fd=("drive_first_downs", "first"))
+        ser = series(pbp).merge(_info, on=["game_id", "fixed_drive"], how="left")
+        n_ser = ser.groupby(col).size()
+        tres = (ser["res"] == "Punt") & (pd.to_numeric(ser["fd"], errors="coerce") == 0)
+        añadir("Three-and-out %", tres.groupby(ser[col]).mean() * 100, not es_off, n_ser, min_n=80)
 
         # Drives que acaban en puntos: el resultado que de verdad importa
-        if "drive_ended_with_score" in d.columns:
-            pts = d.groupby([col, "game_id", "fixed_drive"])["drive_ended_with_score"].max()
-            pts = pd.to_numeric(pts, errors="coerce").fillna(0)
-            añadir("Drives con puntos %", pts.groupby(level=0).mean() * 100,
-                   es_off, por_drive.groupby(level=0).size(), min_n=80)
+        pts = ser["res"].isin(["Touchdown", "Field goal"])
+        añadir("Drives con puntos %", pts.groupby(ser[col]).mean() * 100, es_off, n_ser, min_n=80)
 
     return fuera
 

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
-from pbp_loader import cargar_pbp, salida, season_cli
+from pbp_loader import cargar_pbp, salida, season_cli, es_dropback
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 # ── CONFIG ─────────────────────────────────────────────────────────────────────
@@ -72,7 +72,8 @@ if "xpass" not in df.columns:
 df["xpass"] = pd.to_numeric(df["xpass"], errors="coerce")
 df = df.dropna(subset=["xpass"]).copy()
 
-df["actual_pass"] = (df["play_type"] == "pass").astype(float)
+# Pase = dropback: xpass predice eso, y un scramble es un pase pedido
+df["actual_pass"] = es_dropback(df).astype(float)
 
 # PROE by team
 def team_proe(grp):

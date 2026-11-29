@@ -7,7 +7,7 @@ import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from pbp_loader import cargar_pbp, salida, season_cli, sello
+from pbp_loader import cargar_pbp, salida, season_cli, sello, perdidas
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.cm import ScalarMappable
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
@@ -66,41 +66,11 @@ print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 
 to_num(df, ["epa", "interception", "fumble_lost", "sack"])
 
-interception_col = pick_col(df, "interception")
-fumble_lost_col  = pick_col(df, "fumble_lost")
-
-if interception_col is None and fumble_lost_col is None:
-    raise SystemExit("No se encontraron columnas de turnovers (interception, fumble_lost).")
-
-# ── OFFENSIVE COST ─────────────────────────────────────────────────────────────
-# EPA lost by the offense when they turn the ball over (values will be negative)
-off_int = pd.Series(dtype=float)
-off_fum = pd.Series(dtype=float)
-
-if interception_col is not None:
-    mask_int = (df[interception_col] == 1) & df["posteam"].notna() & df["epa"].notna()
-    off_int = df[mask_int].groupby("posteam")["epa"].sum()
-
-if fumble_lost_col is not None:
-    mask_fum = (df[fumble_lost_col] == 1) & df["posteam"].notna() & df["epa"].notna()
-    off_fum = df[mask_fum].groupby("posteam")["epa"].sum()
-
-off_cost = off_int.add(off_fum, fill_value=0)
-
-# ── DEFENSIVE GAIN ─────────────────────────────────────────────────────────────
-# EPA impact for the defense when they force a turnover (flip sign: good for defense)
-def_int = pd.Series(dtype=float)
-def_fum = pd.Series(dtype=float)
-
-if interception_col is not None:
-    mask_int_d = (df[interception_col] == 1) & df["defteam"].notna() & df["epa"].notna()
-    def_int = df[mask_int_d].groupby("defteam")["epa"].sum() * -1
-
-if fumble_lost_col is not None:
-    mask_fum_d = (df[fumble_lost_col] == 1) & df["defteam"].notna() & df["epa"].notna()
-    def_fum = df[mask_fum_d].groupby("defteam")["epa"].sum() * -1
-
-def_gain = def_int.add(def_fum, fill_value=0)
+# Cada perdida, a quien suelta el balon (pbp_loader.perdidas): un punt que se
+# le escapa al retornador es suyo, no del equipo que patea
+_per = perdidas(df).dropna(subset=["epa"])
+off_cost = _per.groupby("equipo")["epa"].sum()
+def_gain = -_per.groupby("rival")["epa"].sum()
 
 # ── COMBINE ────────────────────────────────────────────────────────────────────
 turnovers = pd.DataFrame({"off_cost": off_cost, "def_gain": def_gain}).fillna(0)

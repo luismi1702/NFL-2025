@@ -117,8 +117,8 @@ merged    = pbp.merge(part, on=["game_id", "play_id"], how="left")
 all_plays = merged[(merged["play_type"].isin(["pass", "run"]) & (merged.get("two_point_attempt", 0) != 1)) & merged["epa"].notna()].copy()
 all_plays["off_pkg"] = all_plays["offense_personnel"].apply(parse_off_pkg)
 
-rz_plays = all_plays[all_plays["yardline_100"].le(20)].copy()
-op_plays  = all_plays[~all_plays["yardline_100"].le(20)].copy()   # open field (no RZ)
+rz_plays = all_plays[all_plays["yardline_100"].lt(20)].copy()
+op_plays  = all_plays[~all_plays["yardline_100"].lt(20)].copy()   # open field (no RZ)
 print(f"Jugadas totales: {len(all_plays):,}  |  Red zone: {len(rz_plays):,}")
 
 if modo == "equipo" and team not in rz_plays["posteam"].values:

@@ -19,7 +19,8 @@ import numpy as np
 import pandas as pd
 
 from estilo import *
-from pbp_loader import cargar_pbp, cargar_ftn, cargar_calendario, salida, sello, DatosNoDisponibles
+from pbp_loader import (cargar_pbp, cargar_ftn, cargar_calendario, salida, sello, DatosNoDisponibles,
+                        es_dropback, perdidas, red_zone)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--team", default="JAX")
@@ -33,8 +34,7 @@ for c in ("epa", "week", "yards_gained", "air_yards", "down", "yardline_100", "q
 SEM = int(df.week.max())
 NOMBRE = nombre_equipo(T)
 pl = df[(df.play_type.isin(["pass", "run"]) & (df.get("two_point_attempt", 0) != 1)) & df.epa.notna()].copy()
-pas = pl[pl.play_type == "pass"]
-run = pl[(pl.play_type == "run") & (pl.qb_scramble != 1)]
+pas, run = pl[es_dropback(pl)], pl[~es_dropback(pl)]   # dropbacks y carreras diseñadas
 
 
 def puesto(serie, menor_mejor=False):
@@ -67,17 +67,16 @@ w = int(((cal.home_team == T) & (cal.home_score > cal.away_score)).sum()
         + ((cal.away_team == T) & (cal.away_score > cal.home_score)).sum())
 l_ = int(((cal.home_team == T) & (cal.home_score < cal.away_score)).sum()
          + ((cal.away_team == T) & (cal.away_score < cal.home_score)).sum())
-RECORD = f"{w}-{l_}"
+e_ = int((((cal.home_team == T) | (cal.away_team == T)) & (cal.home_score == cal.away_score)).sum())
+RECORD = f"{w}-{l_}" + (f"-{e_}" if e_ else "")
 
 
-# Pérdida = INT + fumble perdido que suelta el propio ataque (un muff del
-# rival recuperado por el ataque no lo es: Seattle, 13-oct-2026)
-_perd = ((df.interception == 1) | ((df.fumble_lost == 1) & (df.fumbled_1_team == df.posteam))).astype(int)
-per = _perd.groupby(df.posteam).sum()
-forz = _perd.groupby(df.defteam).sum()
-drv = df[df.drive.notna() & df.defteam.notna()].groupby(["defteam", "game_id", "drive"]).agg(
-    rz=("yardline_100", lambda s: (s <= 20).any()), td=("touchdown", lambda s: (s == 1).any()))
-rz_def = drv[drv.rz].groupby(level=0).td.mean()
+# Pérdidas y red zone: definiciones únicas de pbp_loader
+_per = perdidas(df)
+_eq = sorted(df.posteam.dropna().unique())
+per = _per.groupby("equipo").size().reindex(_eq, fill_value=0)
+forz = _per.groupby("rival").size().reindex(_eq, fill_value=0)
+rz_def = red_zone(df, "defteam").pct / 100
 st = df[df.play_type.isin(["kickoff", "punt", "field_goal", "extra_point"]) & df.epa.notna()]
 st_net = (st.groupby("posteam").epa.sum().sub(st.groupby("defteam").epa.sum(), fill_value=0)) / gp
 pen = df[(df.penalty == 1) & df.penalty_team.notna()].groupby("penalty_team").size() / gp

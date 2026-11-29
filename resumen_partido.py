@@ -10,7 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8")   # consola cp1252: el − del titular 
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from pbp_loader import (cargar_pbp, salida, season_cli, week_cli, sello,
+from pbp_loader import (sin_2pt, es_dropback, series, perdidas, intentos_pase, yardas, cargar_pbp, salida, season_cli, week_cli, sello,
                         orden_partido)
 from estilo import *   # noqa: F401,F403  (estilo comun, docs/estilo-visual.md)
 from matplotlib.colors import LinearSegmentedColormap
@@ -68,18 +68,6 @@ def epa_color(val):
     if pd.isna(val):
         return "#888888"
     return "#06d6a0" if val >= 0 else "#ef476f"
-
-
-def sin_2pt(d):
-    """Sin conversiones de dos puntos (regla del 18-nov-2026): nflverse les da
-    EPA de +-1 y tampoco cuentan en el boxscore oficial."""
-    return d[pd.to_numeric(d["two_point_attempt"], errors="coerce").fillna(0) != 1]
-
-
-def es_dropback(d):
-    """Pase = dropbacks (con sacks y scrambles); el resto, carreras diseñadas."""
-    return ((pd.to_numeric(d["qb_dropback"], errors="coerce").fillna(0) == 1)
-            | d["play_type"].eq("pass"))
 
 
 def top_player_epa(game_df, play_types, player_col, excluir=None):
@@ -224,17 +212,18 @@ for team in [team_a, team_b]:
     comp     = int(pass_p["complete_pass"].fillna(0).sum())
     inc      = int(pass_p["incomplete_pass"].fillna(0).sum())
     ints     = int(pass_p["interception"].fillna(0).sum())
-    att      = comp + inc + ints
-    pass_yds = int(pass_p.loc[pass_p["complete_pass"] == 1, "yards_gained"].fillna(0).sum())
+    comp, att = intentos_pase(off_all)   # con los spikes, como el boxscore
+    _yds     = yardas(off_all)           # oficiales: con arrodilladas y laterales
+    pass_yds = _yds["yds_pase"]
     pass_td  = int(pass_p["pass_touchdown"].fillna(0).sum())
     sacks    = int(pass_p["sack"].fillna(0).sum())
 
-    rush_att = len(run_p)
-    rush_yds = int(run_p["yards_gained"].fillna(0).sum())
+    rush_att = _yds["carreras"]
+    rush_yds = _yds["yds_carrera"]
     ypc      = rush_yds / rush_att if rush_att else float("nan")
     rush_td  = int(run_p["rush_touchdown"].fillna(0).sum())
 
-    total_yds = int(off_plays["yards_gained"].fillna(0).sum())
+    total_yds = _yds["total"]
     _db       = es_dropback(off_plays)
     epa_pass  = off_plays.loc[_db, "epa"].mean()
     epa_run   = off_plays.loc[~_db, "epa"].mean()
@@ -242,42 +231,15 @@ for team in [team_a, team_b]:
     tdc = int(off_all["third_down_converted"].fillna(0).sum())
     tdf = int(off_all["third_down_failed"].fillna(0).sum())
 
-    # El fumble perdido es de quien lo suelta, no de quien tenia la posesion:
-    # un punt que se le escapa al retornador contaba como perdida del equipo
-    # que pateaba (SF @ SEA, sem. 5 de 2026: salia SEA 5 - SF 2 y fue 4 - 3)
-    if "fumbled_1_team" in game_df.columns:
-        fum_perd = int(((game_df["fumble_lost"] == 1) &
-                        (game_df["fumbled_1_team"] == team)).sum())
-    else:
-        fum_perd = int(off_all["fumble_lost"].fillna(0).sum())
-    turnovers  = int(off_all["interception"].fillna(0).sum()) + fum_perd
+    # El fumble perdido es de quien lo suelta (ver pbp_loader.perdidas)
+    turnovers  = int((perdidas(game_df)["equipo"] == team).sum())
     explosivas = int((pass_p["yards_gained"].fillna(0) >= 20).sum() +
                      (run_p["yards_gained"].fillna(0) >= 10).sum())
 
-    # Red zone por drive (fixed_drive es único dentro de un partido)
-    rz_trips = rz_tds = 0
-    drv = off_all[off_all["fixed_drive"].notna()]
-    if not drv.empty and "td_team" in drv.columns:
-        for _, g in drv.groupby("fixed_drive"):
-            # Visita = alguna jugada de scrimmage (castigos incluidos) DENTRO de
-            # la 20 (de la 19 hacia dentro, como la NFL y ESPN), sin nada de
-            # lo que viene tras el TD: el extra point (yardline_100=15), la
-            # conversion de 2 y sus castigos hacian visita a todo TD de lejos
-            # (WAS @ NYG, sem. 10 de 2026: salia WAS 3/3 y fue 1/1). Cuadra
-            # con ESPN en los 272 equipo-partido de las sem. 1-9 de 2026
-            # (lab/verificacion/rz_fix_vs_espn.py; cruce_externo.py)
-            g = g.sort_values("play_id")
-            _td = g.index[g["touchdown"] == 1]
-            if len(_td):
-                g = g.loc[:_td[0]]
-            sc = g[g["play_type"].isin(["pass", "run", "field_goal", "no_play",
-                                        "qb_kneel", "qb_spike", "punt"])]
-            if "two_point_attempt" in sc.columns:
-                sc = sc[sc["two_point_attempt"] != 1]
-            if len(sc) and sc["yardline_100"].min() < 20:
-                rz_trips += 1
-                if (g["td_team"].astype(str) == team).any():
-                    rz_tds += 1
+    # Red zone: definicion unica de pbp_loader.series()
+    _ser = series(game_df)
+    _ser = _ser[(_ser["posteam"] == team) & _ser["rz"]]
+    rz_trips, rz_tds = len(_ser), int(_ser["td"].sum())
 
     # QB = quien mas dropbacks jugo, no quien mas EPA sumo: un pase de truco
     # de un receptor (Z.Flowers, BAL @ ATL sem. 5 de 2026) le quitaba la linea
@@ -719,7 +681,7 @@ def facetas(sub):
     deep = pas[pas["air_yards"].fillna(-99) >= 15]
     out["Pase profundo (15+ air)"] = (deep["epa"].mean() if len(deep) else float("nan"), len(deep))
 
-    rz = pr[pr["yardline_100"] <= 20]
+    rz = pr[pr["yardline_100"] < 20]
     out["EPA en Red Zone"] = (rz["epa"].mean() if len(rz) else float("nan"), len(rz))
     return out
 

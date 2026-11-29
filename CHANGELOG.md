@@ -13,9 +13,15 @@
 - Causa: el 18-nov se buscó el texto `["pass", "run"]`; se escaparon los scripts que lo escriben de otra forma. Faltaban 22: los dos de arriba y otros 20, ya con el filtro (en `target_share`, `mapa_pases_por_zona`, `oline_presion` y `dline_presion_origen`, para no contar esas jugadas)
 - **Control nuevo:** `revisar_epa.py` lee el código (ast) y `cruce_externo.py` lo lanza y recalcula aparte los puestos de las previas; un ❌ bloquea el post en el verificador. Probado con el código anterior: señala 20 scripts, y encontró 3 que la revisión a mano no había visto
 
-**Archivos modificados:** `Previas.py`, `resumen_partido.py`, 20 scripts más, `revisar_epa.py` (nuevo), `cruce_externo.py`, `verificar_prompt.md`, `CLAUDE.md`, `salidas/2026/w12/` (previas 06-16, PDF, TXT, cruce, `borradores_domingo.md` y cola)
+- **Revisión de los datos básicos (segunda parte):** red zone, 3er/4º down, pérdidas, series, intentos y yardas pasan a tener una sola definición en `pbp_loader.py`, y los scripts que las calculaban por su cuenta usan esa. `auditoria_datos.py` (nuevo) las compara con ESPN sin márgenes: 2026, 4.032 de 4.032; 2025, 6.527 de 6.528 (la otra es un error de ESPN, comprobado en clevelandbrowns.com)
+- Errores corregidos: 3er y 4º down sin los convertidos por castigo (Contenders, Manning Bot, informe); fumbles perdidos dados a quien tenía la posesión y dobles fumbles; intentos sin spikes ni intentional grounding; carreras sin arrodilladas y yardas sin laterales (el cruce toleraba ±25 yardas); red zone propia en radiografía, informe y cachés, y límite en la 20 en 18 scripts (es la 19); scrambles como carrera en `proe`, `game_script`, `tendencias_playcalling`, informe, radiografía, cachés, Contenders y bot; récord sin empates en la radiografía y empate como derrota en Contenders
+- Contenders y el bot podían quedarse con una jornada a medias: Contenders usa ya `cargar_pbp` y el bot cuenta partidos
+- Contenders recalibrado (`lab/recalibrar_contenders_definiciones.py`): EPA defensivo −0,006, yardas por intento 6,90 y drives con puntos 31,1%; los 11 campeones cumplen las 12 marcas
+- Manning Bot reentrenado (v8): Brier 0,2121 → 0,2115 y acierto 69,5% → 68,9% (953 partidos, 2022-2025). Los picks ya publicados de la w12 no se tocan
 
-**Pendiente:** publicar el hilo de previas; pase = dropbacks sin revisar en el resto de scripts (`revisar_epa.py` no lo mira). Cambiarlo en `Manning_bot.py` y `contenders_tracker.py` obliga a recalibrar
+**Archivos modificados:** `pbp_loader.py`, `auditoria_datos.py` (nuevo), `Previas.py`, `resumen_partido.py`, el resto de scripts citados, `revisar_epa.py` (nuevo), `cruce_externo.py`, `verificar_prompt.md`, `CLAUDE.md`, `salidas/2026/w12/` (previas 06-16, PDF, TXT, cruce, `borradores_domingo.md` y cola)
+
+**Pendiente:** publicar el hilo de previas. Sin control externo automático: EPA, éxito y explosivas (son de nflverse), datos de jugadores, FTN, PFR, NGS y tablas web
 
 ---
 

@@ -9,7 +9,7 @@ import re
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from pbp_loader import cargar_pbp, salida, season_cli, sello
+from pbp_loader import cargar_pbp, salida, season_cli, sello, es_dropback
 import matplotlib.gridspec as gridspec
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
@@ -83,7 +83,7 @@ plays = pbp[
 ].copy()
 
 plays["dist_idx"] = plays["ydstogo"].apply(dist_bucket)
-plays["pass_att"] = (plays["play_type"] == "pass").astype(int)
+plays["pass_att"] = es_dropback(plays).astype(int)
 
 off = plays[plays["posteam"] == team].copy()
 if off.empty:

@@ -124,7 +124,7 @@ target_df = df[
 # ── Métricas por WR ───────────────────────────────────────────────────────────
 sub = target_df[target_df[receiver_col].isin(wr_names)].copy()
 
-rz  = sub[sub["yardline_100"] <= 20].groupby(receiver_col).agg(
+rz  = sub[sub["yardline_100"] < 20].groupby(receiver_col).agg(
     rz_epa=("epa", "mean"), rz_n=("epa", "count"))
 d3  = sub[sub["down"] == 3].groupby(receiver_col).agg(
     d3_epa=("epa", "mean"), d3_n=("epa", "count"))

@@ -9,9 +9,8 @@ nuestro propio script, así que siempre le cuadraba. Esto compara lo que PINTAN
 los scripts con lo que dice otra fuente.
 
   Partido (resumen_partido.py, de su resumen_numeros_*.json): red zone
-    (TD/visitas), 3er down, pérdidas, INT, sacks, completos/intentos — EXACTOS;
-    yardas totales con margen (ESPN resta las de los sacks y cuenta
-    arrodilladas).
+    (TD/visitas), 3er down, pérdidas, INT, sacks, completos/intentos, carreras, yardas
+    de carrera y yardas totales — EXACTOS.
   Temporada (Previas.py, de previas_numeros_*.txt): red zone de ataque y de
     defensa (TD/visitas) sumando el boxscore de ESPN de cada partido de
     temporada regular anterior a la jornada — EXACTO.
@@ -50,7 +49,6 @@ CACHE = os.path.join(RAIZ, "pbp_cache", "espn_box")
 URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={}"
 # ESPN usa otras siglas
 ESPN_A_NFLVERSE = {"WSH": "WAS", "LAR": "LA", "JAX": "JAX"}
-MARGEN_YARDAS = 25
 
 
 def calendario(season):
@@ -77,6 +75,37 @@ def boxscore(espn_id):
         with open(ruta, "w", encoding="utf-8") as f:
             json.dump(out, f)
     time.sleep(0.3)
+    return out
+
+
+def puntos_y_fg(espn_id):
+    """{sigla: [puntos, FG metidos, FG intentados]} del partido, con caché."""
+    os.makedirs(CACHE, exist_ok=True)
+    ruta = os.path.join(CACHE, f"fg_{espn_id}.json")
+    if os.path.exists(ruta):
+        with open(ruta, encoding="utf-8") as f:
+            return json.load(f)
+    req = urllib.request.Request(URL.format(espn_id), headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        j = json.load(r)
+    comp = j["header"]["competitions"][0]
+    out = {}
+    for t in comp["competitors"]:
+        sigla = t["team"]["abbreviation"]
+        out[ESPN_A_NFLVERSE.get(sigla, sigla)] = [int(t["score"]), 0, 0]
+    for t in j["boxscore"]["players"]:
+        sigla = t["team"]["abbreviation"]
+        for s in t["statistics"]:
+            if s["name"] == "kicking":
+                for a in s["athletes"]:
+                    if a.get("stats"):
+                        m, n = par(a["stats"][0])
+                        eq = out[ESPN_A_NFLVERSE.get(sigla, sigla)]
+                        eq[1], eq[2] = eq[1] + m, eq[2] + n
+    if comp["status"]["type"].get("completed"):
+        with open(ruta, "w", encoding="utf-8") as f:
+            json.dump(out, f)
+    time.sleep(0.2)
     return out
 
 
@@ -121,16 +150,14 @@ def cruce_partidos(season, week, lineas):
                 ("INT lanzadas", s["ints"], int(e["interceptions"])),
                 ("sacks recibidos", s["sacks"], sk),
                 ("completos/intentos", f"{s['comp']}/{s['att']}", f"{comp}/{att}"),
+                ("carreras", s["rush_att"], int(e["rushingAttempts"])),
+                ("yardas de carrera", s["rush_yds"], int(e["rushingYards"])),
+                ("yardas totales", s["total_yds"], int(e["totalYards"])),
             ]
             for nombre, nos, ellos in pruebas:
                 ok = str(nos) == str(ellos)
                 malas += not ok
                 lineas.append(f"  {'OK' if ok else '❌'} {t} {nombre}: nuestro {nos} · ESPN {ellos}")
-            dy = s["total_yds"] - int(e["totalYards"])
-            ok = abs(dy) <= MARGEN_YARDAS
-            malas += not ok
-            lineas.append(f"  {'OK' if ok else '❌'} {t} yardas totales: nuestro {s['total_yds']} · "
-                          f"ESPN {e['totalYards']} (margen ±{MARGEN_YARDAS}: ESPN resta sacks y suma arrodilladas)")
     return malas
 
 
@@ -178,11 +205,20 @@ def cruce_temporada(season, week, lineas):
 
 
 def control_epa(season, week, lineas):
-    """Controles propios de la regla del EPA: el código y los puestos pintados."""
+    """El código, las definiciones de pbp_loader contra ESPN y los puestos de las previas."""
     lineas.append("\nRegla del EPA en el código (revisar_epa.py)")
     fallos = revisar()
     lineas += [f"  ❌ {x}" for x in fallos] or ["  OK ningún script usa las conversiones de dos puntos"]
     malas = len(fallos)
+
+    # Definiciones de pbp_loader contra ESPN, toda la temporada (aqui dentro:
+    # auditoria_datos importa este modulo)
+    from auditoria_datos import auditar, resumen
+    n_aud, rev, mal_aud = auditar(season, hasta=week)
+    lineas.append("\nDatos básicos de toda la temporada frente a ESPN (auditoria_datos.py)")
+    lineas += [f"  ❌ {x}" for x in mal_aud]
+    lineas.append(("  OK " if not mal_aud else "  ") + resumen(n_aud, rev, mal_aud))
+    malas += len(mal_aud)
 
     rutas = glob.glob(os.path.join(RAIZ, "salidas", str(season), f"w{week:02d}",
                                    "textos", f"previas_numeros_{season}*.txt"))

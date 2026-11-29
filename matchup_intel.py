@@ -494,7 +494,7 @@ all_plays["off_pkg"]    = all_plays["offense_personnel"].apply(parse_off_pkg)
 all_plays["def_pkg"]    = all_plays["defense_personnel"].apply(count_dbs).apply(classify_def_pkg)
 all_plays["man_zone"]   = all_plays["defense_man_zone_type"].apply(man_zone_label)
 all_plays["pressure"]   = all_plays["was_pressure"].apply(pressure_label)
-all_plays["red_zone"]   = all_plays["yardline_100"].le(20)
+all_plays["red_zone"]   = all_plays["yardline_100"].lt(20)
 all_plays["third_down"] = all_plays["down"].eq(3)
 
 off_atk = all_plays[all_plays["posteam"] == team_atk].copy()

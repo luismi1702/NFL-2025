@@ -21,7 +21,7 @@ Uso:
 import numpy as np
 import pandas as pd
 
-from pbp_loader import (cargar_pbp, season_cli, week_cli, sello, ultima_semana,
+from pbp_loader import (perdidas, cargar_pbp, season_cli, week_cli, sello, ultima_semana,
                         orden_partido)
 
 SEASON = season_cli()
@@ -46,7 +46,7 @@ def metricas(o):
     db = o[es_db]
     ru = o[(o["rush_attempt"] == 1) & (o["qb_scramble"] != 1)]
     pas = o[o["pass_attempt"] == 1]
-    rz = o[o["yardline_100"] <= 20]
+    rz = o[o["yardline_100"] < 20]
     expl = (pas["yards_gained"].fillna(0) >= 20).sum() + \
            (ru["yards_gained"].fillna(0) >= 10).sum()
     return {
@@ -161,7 +161,8 @@ for gid, p in sorted(partidos.items(), key=lambda kv: kv[1]["idx"]):
     for t in (a, h):
         o = p["jugadas"]
         o = o[(o["posteam"] == t) & (o["play_type"].isin(["pass", "run"]) & (o.get("two_point_attempt", 0) != 1)) & o["epa"].notna()]
-        to = o[(o["interception"] == 1) | (o["fumble_lost"] == 1)]
+        _p = perdidas(o)      # solo las que suelta este ataque
+        to = o.loc[_p.index[_p["equipo"] == t]]
         if len(to) >= 2 and len(o) - len(to) >= 20:
             resto = o.drop(to.index)
             if resto["epa"].mean() > 0.10 and to["epa"].sum() < -8:

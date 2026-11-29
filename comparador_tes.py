@@ -136,9 +136,9 @@ def compute_te_metrics(te_df, wopr_val):
     # 4. WOPR (from stats_player)
     wopr = float(wopr_val) if not pd.isna(wopr_val) else float("nan")
 
-    # 5. EPA zona roja (yardline_100 <= 20)
+    # 5. EPA zona roja (yardline_100 < 20)
     if has_yardline:
-        rz = te_df[te_df["yardline_100"] <= 20]["epa"]
+        rz = te_df[te_df["yardline_100"] < 20]["epa"]
         epa_rz = rz.mean() if len(rz) >= 5 else float("nan")
     else:
         epa_rz = float("nan")

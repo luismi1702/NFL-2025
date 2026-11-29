@@ -92,7 +92,7 @@ def cargar(season, hasta):
     pr["pa"] = pr.is_play_action == True          # noqa: E712
     pr["mot"] = pr.is_motion == True              # noqa: E712
     pr["scr"] = pr.is_screen_pass == True         # noqa: E712
-    pr["rz"] = pr.yardline_100 <= 20
+    pr["rz"] = pr.yardline_100 < 20
     pr["d3"] = pr.down == 3
     return pr, season
 

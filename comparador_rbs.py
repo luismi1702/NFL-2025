@@ -108,7 +108,7 @@ def compute_rb_metrics(rush_sub, recv_sub):
 
     # 4. EPA zona roja (rush plays inside the 20)
     if has_yardline:
-        rz = rush_sub[rush_sub["yardline_100"] <= 20]["epa"]
+        rz = rush_sub[rush_sub["yardline_100"] < 20]["epa"]
         epa_rz = rz.mean() if len(rz) >= 5 else float("nan")
     else:
         epa_rz = float("nan")

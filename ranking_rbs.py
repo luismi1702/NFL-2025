@@ -124,7 +124,7 @@ rush_df = df[
 # ── Métricas por RB ───────────────────────────────────────────────────────────
 sub = rush_df[rush_df[rusher_col].isin(rb_names)].copy()
 
-rz  = sub[sub["yardline_100"] <= 20].groupby(rusher_col).agg(
+rz  = sub[sub["yardline_100"] < 20].groupby(rusher_col).agg(
     rz_epa=("epa", "mean"), rz_n=("epa", "count"))
 d3  = sub[sub["down"] == 3].groupby(rusher_col).agg(
     d3_epa=("epa", "mean"), d3_n=("epa", "count"))

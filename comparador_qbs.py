@@ -100,9 +100,9 @@ def compute_qb_metrics(qb_df, cols):
     # 1. EPA global
     epa_overall = epa.mean()
 
-    # 2. EPA Red Zone (yardline_100 <= 20)
+    # 2. EPA Red Zone (yardline_100 < 20)
     if has_yardline:
-        rz = qb_df[qb_df["yardline_100"] <= 20]["epa"]
+        rz = qb_df[qb_df["yardline_100"] < 20]["epa"]
         epa_rz = rz.mean() if len(rz) > 0 else float("nan")
     else:
         epa_rz = float("nan")

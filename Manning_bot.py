@@ -59,6 +59,8 @@ NEEDED_PBP_COLS = [
     "season", "week", "game_id", "season_type", "two_point_attempt",
     "posteam", "defteam", "play_type", "epa",
     "pass_attempt", "rush_attempt", "complete_pass",
+    "play_id", "qb_dropback", "fumbled_1_team",
+    "fumbled_2_team", "fumble_recovery_2_team",   # v8: definiciones de pbp_loader
     "interception", "fumble_lost",
     "third_down_converted", "third_down_failed",
     "sack", "cpoe", "yardline_100",
@@ -231,16 +233,28 @@ def build_game_logs(pbp: pd.DataFrame) -> pd.DataFrame:
     plays["defteam"]  = plays["defteam"].replace(TEAM_MAP)
     pr = plays[(plays["play_type"].isin(["pass", "run"]) & (plays.get("two_point_attempt", 0) != 1))].copy()
 
+    # v8 (29-nov-2026): pase = dropbacks, y 3er down y perdidas con las
+    # definiciones de pbp_loader, que cuadran con ESPN. Antes se perdian los 3er
+    # down convertidos por castigo y los fumbles de los retornos.
+    from pbp_loader import es_dropback, perdidas, tercer_down
+    for c in ("fumbled_1_team", "fumbled_2_team", "fumble_recovery_2_team"):
+        plays[c] = plays[c].replace(TEAM_MAP)
+    d3_of, d3_df = (tercer_down(plays, ["season", "week", c])["pct"] / 100 for c in ("posteam", "defteam"))
+    per = perdidas(plays)
+    per["season"] = plays.loc[per.index, "season"]
+    per_of, per_df = (per.groupby(["season", "week", c]).size() for c in ("equipo", "rival"))
+
     rows = []
     for (season, week, team), grp in pr.groupby(["season", "week", "posteam"]):
-        grp_pass = grp[grp["play_type"] == "pass"]
-        grp_run  = grp[grp["play_type"] == "run"]
-        grp_rz   = grp[grp["yardline_100"] <= 20]
+        k = (season, week, team)
+        grp_pass = grp[es_dropback(grp)]
+        grp_run  = grp[~es_dropback(grp)]
+        grp_rz   = grp[grp["yardline_100"] < 20]
         pass_n   = len(grp_pass)
 
         d      = pr[(pr["season"] == season) & (pr["week"] == week) & (pr["defteam"] == team)]
-        d_pass = d[d["play_type"] == "pass"]
-        d_run  = d[d["play_type"] == "run"]
+        d_pass = d[es_dropback(d)]
+        d_run  = d[~es_dropback(d)]
 
         rows.append({
             "season": season, "week": week, "team": team,
@@ -248,18 +262,15 @@ def build_game_logs(pbp: pd.DataFrame) -> pd.DataFrame:
             "pass_epa":       grp_pass["epa"].mean()  if pass_n > 0 else np.nan,
             "rush_epa":       grp_run["epa"].mean()   if len(grp_run) > 0 else np.nan,
             "rz_epa":         grp_rz["epa"].mean()    if len(grp_rz) > 0 else np.nan,
-            "third_conv":     grp["third_down_converted"].sum() /
-                              max(1, grp["third_down_converted"].sum() + grp["third_down_failed"].sum()),
-            "turnovers_off":  grp["interception"].sum() + grp["fumble_lost"].sum(),
+            "third_conv":     d3_of.get(k, np.nan),
+            "turnovers_off":  per_of.get(k, 0),
             "sack_rate_off":  grp_pass["sack"].sum() / max(1, pass_n),
             "cpoe":           grp_pass["cpoe"].mean() if pass_n > 0 else np.nan,
             "def_epa":        d["epa"].mean()          if len(d) > 0 else np.nan,
             "def_pass_epa":   d_pass["epa"].mean()     if len(d_pass) > 0 else np.nan,
             "def_rush_epa":   d_run["epa"].mean()      if len(d_run) > 0 else np.nan,
-            "def_third_conv": d["third_down_converted"].sum() /
-                              max(1, d["third_down_converted"].sum() + d["third_down_failed"].sum())
-                              if len(d) > 0 else np.nan,
-            "turnovers_def":  (d["interception"].sum() + d["fumble_lost"].sum()) if len(d) > 0 else 0,
+            "def_third_conv": d3_df.get(k, np.nan),
+            "turnovers_def":  per_df.get(k, 0),
             "sack_rate_def":  d_pass["sack"].sum() / max(1, len(d_pass)) if len(d_pass) > 0 else np.nan,
         })
     logs = pd.DataFrame(rows)
@@ -270,7 +281,7 @@ def build_game_logs(pbp: pd.DataFrame) -> pd.DataFrame:
     # (wp 5-95%, fuera el garbage time), EPA de pase en downs 1-2 y equipos
     # especiales (fase entera que v5 ignoraba).
     neutral = pr[(pr["wp"] >= 0.05) & (pr["wp"] <= 0.95)]
-    early_p = pr[(pr["play_type"] == "pass") & (pr["down"].isin([1, 2]))]
+    early_p = pr[es_dropback(pr) & (pr["down"].isin([1, 2]))]
     st      = plays[plays["special_teams_play"] == 1]
 
     def _m(df, key, col, name):
@@ -286,6 +297,7 @@ def build_game_logs(pbp: pd.DataFrame) -> pd.DataFrame:
     deff.index.names = off.index.names
     extras = (off.join(deff, how="outer").reset_index()
                  .rename(columns={"posteam": "team"}))
+    logs["def_v8"] = 1      # marca: los game logs de antes se reconstruyen
     return logs.merge(extras, on=["season", "week", "team"], how="left")
 
 
@@ -1028,9 +1040,9 @@ if __name__ == "__main__":
     logs_ok = False
     if all_logs_cache.exists():
         import pyarrow.parquet as pq
-        logs_ok = "st_epa" in pq.read_schema(all_logs_cache).names
+        logs_ok = "def_v8" in pq.read_schema(all_logs_cache).names
         if not logs_ok:
-            print("Cache de game logs sin las columnas v6 — se reconstruye...")
+            print("Cache de game logs con las definiciones antiguas (anteriores a v8) — se reconstruye...")
             all_logs_cache.unlink()
     if logs_ok:
         print("Cargando game logs desde cache...")
@@ -1062,12 +1074,18 @@ if __name__ == "__main__":
     last_played = int(jugadas.max()) if len(jugadas) else 0
     en_logs = game_logs.loc[game_logs["season"] == SEASON_PRED, "week"]
     last_logs = int(en_logs.max()) if len(en_logs) else 0
-    if last_played > last_logs:
+    # Partidos, no solo semana: con la jornada a medias la semana ya estaba y
+    # los partidos del domingo no entraban nunca (29-nov-2026)
+    faltan = len(en_logs) < 2 * len(jugadas)
+    if faltan or last_played > last_logs:
         print(f"Game logs {SEASON_PRED} llegan a semana {last_logs}, "
               f"jugada la {last_played} — actualizando PBP...")
         pbp_cache = CACHE_DIR / f"pbp_{SEASON_PRED}.parquet"
         if pbp_cache.exists():
             pbp_cache.unlink()
+        # load_pbp copia el PBP completo local: antes, que este al dia
+        from pbp_loader import cargar_pbp
+        cargar_pbp(SEASON_PRED, columns=["week"], avisar=False)
         logs_new  = build_game_logs(load_pbp(SEASON_PRED))
         game_logs = pd.concat(
             [game_logs[game_logs["season"] != SEASON_PRED], logs_new],

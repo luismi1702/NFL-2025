@@ -111,7 +111,7 @@ def celdas_pbp(df, ftn=None):
     p["run"] = (p.play_type == "run") & (p.qb_scramble != 1)
     p["all"] = True
     m = {"todas": p["all"], "pase": p.db, "carrera": p.run, "d3": p.down == 3,
-         "rz": p.yardline_100 <= 20, "sg": p.shotgun == 1, "uc": p.shotgun == 0,
+         "rz": p.yardline_100 < 20, "sg": p.shotgun == 1, "uc": p.shotgun == 0,
          "nh": p.no_huddle == 1}
     if ftn is not None and len(ftn):
         f = ftn[ftn.qb_location.astype(str) != "0"]
@@ -123,7 +123,7 @@ def celdas_pbp(df, ftn=None):
         box = pd.to_numeric(p.n_defense_box, errors="coerce")
         m = {k: v.reindex(p.index) if hasattr(v, "reindex") else v for k, v in
              {"todas": p["all"], "pase": p.db, "carrera": p.run, "d3": p.down == 3,
-              "rz": p.yardline_100 <= 20, "sg": p.shotgun == 1, "uc": p.shotgun == 0,
+              "rz": p.yardline_100 < 20, "sg": p.shotgun == 1, "uc": p.shotgun == 0,
               "nh": p.no_huddle == 1}.items()}
         m.update({"pa": hay & p.db & (p.is_play_action == True),            # noqa: E712
                   "mot": hay & (p.is_motion == True),                        # noqa: E712

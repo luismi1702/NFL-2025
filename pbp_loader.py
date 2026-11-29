@@ -877,3 +877,126 @@ def _cargar_global(refrescar, nombre_cache, url, etiqueta):
                 raise
             print(f"  Aviso: no se pudo refrescar {etiqueta} ({e}) — usando cache")
     return pd.read_parquet(cache)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DEFINICIONES ÚNICAS (29-nov-2026)
+# Cada script calculaba a su manera la red zone, las pérdidas, las series o el
+# 3er down: se arreglaba en uno y seguía mal en los demás. Las cifras básicas
+# salen de aquí y auditoria_datos.py las compara con ESPN partido a partido.
+# No se reescriben en los scripts.
+# ══════════════════════════════════════════════════════════════════════════════
+
+JUGADAS_SCRIMMAGE = ["pass", "run", "field_goal", "no_play", "qb_kneel", "qb_spike", "punt"]
+
+
+def _uno(df, col):
+    """df[col] == 1, aunque la columna venga como texto o con huecos."""
+    return pd.to_numeric(df[col], errors="coerce").fillna(0) == 1
+
+
+def sin_2pt(df):
+    """Sin conversiones de dos puntos: nflverse les da EPA de +-1 y no cuentan
+    en el boxscore oficial."""
+    return df[~_uno(df, "two_point_attempt")]
+
+
+def es_dropback(df):
+    """Máscara de pase: dropbacks (pases, sacks y scrambles). El resto de
+    pases y carreras son carreras diseñadas."""
+    return _uno(df, "qb_dropback") | (df["play_type"] == "pass")
+
+
+def tercer_down(df, col="posteam", down=3):
+    """Conversiones de 3er (o 4º) down por `col`: hechos, intentos y pct
+    (0-100). Va sobre TODAS las jugadas: los convertidos por castigo son
+    no_play, y filtrando antes pases y carreras se pierden."""
+    pre = {3: "third", 4: "fourth"}[down]
+    d = sin_2pt(df)
+    si, no = _uno(d, f"{pre}_down_converted"), _uno(d, f"{pre}_down_failed")
+    claves = [d[c] for c in ([col] if isinstance(col, str) else col)]
+    t = pd.DataFrame({"hechos": si.groupby(claves).sum(),
+                      "intentos": (si | no).groupby(claves).sum()})
+    t["pct"] = t["hechos"] / t["intentos"].where(t["intentos"] > 0) * 100
+    return t
+
+
+def perdidas(df):
+    """Una fila por pérdida de balón: game_id, week, equipo (quien lo pierde),
+    rival (quien lo fuerza), tipo ("INT"/"fumble") y epa, con el signo del
+    equipo que lo pierde. El fumble es de quien lo SUELTA, no de quien tenía
+    la posesión: un punt que se le escapa al retornador es pérdida suya."""
+    d = sin_2pt(df)
+    i = d[_uno(d, "interception")]
+    f = d[_uno(d, "fumble_lost") & d["fumbled_1_team"].notna()]
+    # Segundo fumble de la misma jugada, del otro equipo y también perdido
+    # (Hurts, PHI @ LAC, sem. 14 de 2025: INT, la recupera y la vuelve a perder)
+    f2 = f[f["fumbled_2_team"].notna() & (f["fumbled_2_team"] != f["fumbled_1_team"])
+           & f["fumble_recovery_2_team"].notna() & (f["fumble_recovery_2_team"] != f["fumbled_2_team"])]
+    partes = []
+    for q, quien, tipo in ((i, i["posteam"], "INT"), (f, f["fumbled_1_team"], "fumble"),
+                           (f2, f2["fumbled_2_team"], "fumble")):
+        suyo = quien == q["posteam"]
+        epa = pd.to_numeric(q["epa"], errors="coerce") if "epa" in q else float("nan")
+        partes.append(pd.DataFrame({
+            "game_id": q["game_id"], "week": q["week"], "equipo": quien,
+            "rival": q["defteam"].where(suyo, q["posteam"]), "tipo": tipo,
+            "epa": epa * suyo.map({True: 1, False: -1})}, index=q.index))
+    return pd.concat(partes)
+
+
+def series(df, col="fixed_drive"):
+    """Una fila por serie ofensiva (game_id, `col`): week, posteam, defteam, rz
+    (visita a la red zone) y td (TD del ataque).
+
+    - El equipo es el de la primera jugada de scrimmage, no el de la primera
+      fila: con un onside recuperado o un fumble en el retorno, la serie
+      arranca con un kickoff que nflverse apunta al otro equipo. Las series
+      sin jugada de scrimmage (kickoff devuelto hasta el TD) no salen.
+    - Visita = alguna jugada de scrimmage (castigos incluidos) de la 19 hacia
+      dentro, sin nada posterior al TD (extra point, conversión de dos)."""
+    d = df[df[col].notna() & df["posteam"].notna()].sort_values(["game_id", col, "play_id"])
+    g = [d["game_id"], d[col]]
+    td = _uno(d, "touchdown")
+    tras_td = td.astype(int).groupby(g).cumsum() - td.astype(int) > 0
+    s = d[d["play_type"].isin(JUGADAS_SCRIMMAGE) & ~tras_td & ~_uno(d, "two_point_attempt")]
+    t = s.groupby(["game_id", col]).agg(
+        week=("week", "first"), posteam=("posteam", "first"), defteam=("defteam", "first"),
+        _min=("yardline_100", lambda v: pd.to_numeric(v, errors="coerce").min()))
+    t["rz"] = t.pop("_min") < 20
+    tds = s[_uno(s, "touchdown")].groupby(["game_id", col])["td_team"].first()
+    t["td"] = tds.reindex(t.index) == t["posteam"]
+    return t.reset_index()
+
+
+def red_zone(df, col="posteam"):
+    """Red zone por `col` ("posteam" o "defteam"): td, visitas y pct (0-100)."""
+    s = series(df)
+    t = s[s["rz"]].groupby(col)["td"].agg(td="sum", visitas="size")
+    t["pct"] = t["td"] / t["visitas"] * 100
+    return t
+
+
+def intentos_pase(df):
+    """(completos, intentos) como en el boxscore: el pass_attempt oficial sin
+    los sacks. Filtrar por play_type pierde los spikes (qb_spike) y los
+    intentional grounding (no_play), que sí son intentos."""
+    d = sin_2pt(df)
+    d = d[_uno(d, "pass_attempt") & ~_uno(d, "sack")]
+    return int(_uno(d, "complete_pass").sum()), len(d)
+
+
+def yardas(df):
+    """Yardas de boxscore de las jugadas de UN ataque: dict con carreras
+    (acarreos, con las arrodilladas), yds_carrera, yds_pase (brutas),
+    yds_sacks (negativas) y total (carrera + pase neto), como ESPN y la NFL."""
+    d = sin_2pt(df)
+
+    def suma(s):
+        return int(pd.to_numeric(s, errors="coerce").fillna(0).sum())
+    sacks = suma(d.loc[_uno(d, "sack"), "yards_gained"])
+    car = suma(d["rushing_yards"]) + suma(d["lateral_rushing_yards"])   # NE, sem. 8 de 2026
+    pas = suma(d["passing_yards"])
+    return {"carreras": int(d["play_type"].isin(["run", "qb_kneel"]).sum()),
+            "yds_carrera": car, "yds_pase": pas, "yds_sacks": sacks,
+            "total": car + pas + sacks}

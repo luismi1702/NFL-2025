@@ -220,7 +220,7 @@ def main():
     cols     = ["qb_key", "qb_name", "epa", "yardline_100", "down"]
     qb_plays = pd.concat([pass_df[cols], qb_runs[cols]], ignore_index=True)
     qb_plays = qb_plays.dropna(subset=["qb_key", "epa"])
-    qb_plays["is_rz"]  = qb_plays["yardline_100"] <= 20
+    qb_plays["is_rz"]  = qb_plays["yardline_100"] < 20
     qb_plays["is_3rd"] = qb_plays["down"] == 3
 
     if qb_plays.empty:
