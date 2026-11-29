@@ -80,6 +80,8 @@ def load_logo(team, base_zoom=0.055):
 
 # ── DATA ───────────────────────────────────────────────────────────────────────
 df, SEASON = cargar_pbp(SEASON)
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+df = df[df["two_point_attempt"] != 1].copy()
 print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 
 # Filter pass plays in week range

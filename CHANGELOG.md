@@ -2,6 +2,23 @@
 
 ---
 
+## [2026-11-29] — Previas y resúmenes: EPA sin conversiones de dos puntos, pase = dropbacks y series bien asignadas
+
+**Qué se hizo:**
+- El batch del sábado no saltó (PC suspendido a las 20:45); la recuperación de las 11:49 dejó las previas de la w12 y el borrador verificado
+- `Previas.py` y `resumen_partido.py` se habían quedado fuera del arreglo del 18-nov: ahora quitan las conversiones de dos puntos y separan pase (dropbacks) y carrera (diseñadas). Las explosivas siguen por tipo de jugada
+- `Previas.py`: el equipo de cada serie sale de su primera jugada de scrimmage. Red zone: la visita de ATL tras un onside (KC @ ATL, w10) iba a KC. Claves por serie: 14 de 3.578 series cambian de equipo (13 fumbles en retornos de kickoff y ese onside)
+- Previas de la w12 regeneradas: cruce externo TODO CUADRA y 320 de 320 puestos de EPA, éxito y explosivas iguales a un recálculo aparte. Los 11 tuits no cambian; Monday [A], −0,13 → −0,09
+- `resumen_partido.py` probado con los 5 partidos jugados de la w12 (cruce OK). Los PNG de los partidos 01-05, ya jugados, se dejaron con el cálculo anterior
+- Causa: el 18-nov se buscó el texto `["pass", "run"]`; se escaparon los scripts que lo escriben de otra forma. Faltaban 22: los dos de arriba y otros 20, ya con el filtro (en `target_share`, `mapa_pases_por_zona`, `oline_presion` y `dline_presion_origen`, para no contar esas jugadas)
+- **Control nuevo:** `revisar_epa.py` lee el código (ast) y `cruce_externo.py` lo lanza y recalcula aparte los puestos de las previas; un ❌ bloquea el post en el verificador. Probado con el código anterior: señala 20 scripts, y encontró 3 que la revisión a mano no había visto
+
+**Archivos modificados:** `Previas.py`, `resumen_partido.py`, 20 scripts más, `revisar_epa.py` (nuevo), `cruce_externo.py`, `verificar_prompt.md`, `CLAUDE.md`, `salidas/2026/w12/` (previas 06-16, PDF, TXT, cruce, `borradores_domingo.md` y cola)
+
+**Pendiente:** publicar el hilo de previas; pase = dropbacks sin revisar en el resto de scripts (`revisar_epa.py` no lo mira). Cambiarlo en `Manning_bot.py` y `contenders_tracker.py` obliga a recalibrar
+
+---
+
 ## [2026-11-28] — Sábado w12: post del DEN @ PIT, duelo SEA @ SF y tarjetas para partidos fuera de jueves, domingo y lunes
 
 **Qué se hizo:**

@@ -74,6 +74,8 @@ team = input("Equipo (siglas, p.ej. KC): ").strip().upper()
 
 # ── Load data ────────────────────────────────────────────────────────────────
 df, SEASON = cargar_pbp(SEASON)
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+df = df[df["two_point_attempt"] != 1].copy()
 print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 to_num(df, ["epa", "air_yards", "yards_gained", "complete_pass"])
 

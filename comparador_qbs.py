@@ -173,6 +173,8 @@ qb2_input = input("QB 2 (apellido o nombre parcial, p.ej. Allen): ").strip()
 
 # ── DATA ───────────────────────────────────────────────────────────────────────
 df, SEASON = cargar_pbp(SEASON)
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+df = df[df["two_point_attempt"] != 1].copy()
 print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 
 to_num(df, ["epa", "week", "down", "yardline_100", "qb_hit", "sack", "cpoe"])

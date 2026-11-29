@@ -376,6 +376,8 @@ def calc_st(d, play_type, kr_nm, pr_nm, kicker_nm, punter_nm, posteam, defteam):
 def main():
     global SEASON
     df, SEASON = cargar_pbp(SEASON)
+    # Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+    df = df[df["two_point_attempt"] != 1].copy()
     print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 
     play_type = pick_col(df, "play_type")

@@ -40,6 +40,13 @@ está mal: por eso existe el punto 0.
      o Pro Football Reference por WebSearch), no solo con nuestro PBP.
    - Si el cruce no dio resultado, todas las cifras de boxscore se cruzan
      así, a mano, con la web.
+   - Al final trae dos controles PROPIOS de la regla del EPA. Si un puesto de
+     las previas sale con ❌, ningún post que lo use o lleve ese PNG pasa:
+     `❌ SIN VERIFICAR: regla del EPA — <puesto>`. Si el ❌ es de un script
+     (revisar_epa.py), no pasa ningún post con EPA sacado de ese script. No
+     basta con redactar el texto de forma que aguante: la imagen también se
+     publica. Lo mismo si una imagen del post pinta una cifra con ❌, aunque
+     el texto no la cite.
    Nuestro script NUNCA es prueba suficiente de una cifra básica de partido.
 
 1. **Cada número**, recalculado con Python contra el PBP (`from pbp_loader

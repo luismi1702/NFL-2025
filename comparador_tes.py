@@ -165,6 +165,8 @@ te2_input = input("TE 2 (apellido o nombre parcial, p.ej. Andrews): ").strip()
 
 # ── DATA — PBP ─────────────────────────────────────────────────────────────────
 df, SEASON = cargar_pbp(SEASON)
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+df = df[df["two_point_attempt"] != 1].copy()
 print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 
 to_num(df, ["epa", "week", "down", "yardline_100", "air_yards",

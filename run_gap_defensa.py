@@ -428,7 +428,10 @@ team_input = input("Equipo (siglas, ej: SF — Enter = todos los equipos): ").st
 # ── CARGA DE DATOS ─────────────────────────────────────────────────────────────
 pbp, SEASON = cargar_pbp(SEASON, columns=["play_type", "defteam", "epa",
                                           "run_location", "run_gap", "qb_scramble",
-                                          "yards_gained", "rush_touchdown", "fumble"])
+                                          "yards_gained", "rush_touchdown", "fumble",
+                                          "two_point_attempt"])
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+pbp = pbp[pbp["two_point_attempt"] != 1].copy()
 for col in ["epa", "qb_scramble", "yards_gained", "rush_touchdown", "fumble"]:
     pbp[col] = pd.to_numeric(pbp[col], errors="coerce")
 pbp["qb_scramble"] = pbp["qb_scramble"].fillna(0)

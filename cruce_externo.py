@@ -16,6 +16,13 @@ los scripts con lo que dice otra fuente.
     defensa (TD/visitas) sumando el boxscore de ESPN de cada partido de
     temporada regular anterior a la jornada — EXACTO.
 
+  Reglas del EPA (29-nov-2026; esto NO es una fuente externa, son controles
+    propios): revisar_epa.py lee el código de todos los scripts, y los puestos
+    de EPA, éxito y explosivas de previas_numeros_*.txt se comparan con un
+    recálculo que no usa Previas.py (sin conversiones de dos puntos, pase =
+    dropbacks, carrera = diseñadas). Nacieron de dar por arreglado "todo el
+    repo" el 18-nov sin comprobar lo que pintaban las previas.
+
 Salida: textos/cruce_externo_{season}_wNN.txt con una línea OK o ❌ por cifra.
 Código de salida 1 si algo no cuadra (el verificador lo lee igual).
 El boxscore de ESPN se guarda en pbp_cache/espn_box/ (un partido acabado no
@@ -34,7 +41,8 @@ import urllib.request
 
 import pandas as pd
 
-from pbp_loader import cargar_calendario, salida
+from pbp_loader import cargar_calendario, cargar_pbp, salida
+from revisar_epa import revisar
 
 sys.stdout.reconfigure(encoding="utf-8")
 RAIZ = os.path.dirname(os.path.abspath(__file__))
@@ -169,6 +177,59 @@ def cruce_temporada(season, week, lineas):
     return malas
 
 
+def control_epa(season, week, lineas):
+    """Controles propios de la regla del EPA: el código y los puestos pintados."""
+    lineas.append("\nRegla del EPA en el código (revisar_epa.py)")
+    fallos = revisar()
+    lineas += [f"  ❌ {x}" for x in fallos] or ["  OK ningún script usa las conversiones de dos puntos"]
+    malas = len(fallos)
+
+    rutas = glob.glob(os.path.join(RAIZ, "salidas", str(season), f"w{week:02d}",
+                                   "textos", f"previas_numeros_{season}*.txt"))
+    if not rutas or week < 2:
+        return malas
+    with open(rutas[0], encoding="utf-8") as f:
+        txt = f.read()
+    d, _ = cargar_pbp(season)
+    d = d[(d.week < week) & (d.two_point_attempt != 1) & d.play_type.isin(["pass", "run"])
+          & d.epa.notna()]
+    db = (d.qb_dropback == 1) | (d.play_type == "pass")
+    d = d.assign(exito=(d.epa > 0),
+                 expl=((d.play_type == "pass") & (d.yards_gained >= 15))
+                 | ((d.play_type == "run") & (d.yards_gained >= 10)))
+    lineas.append(f"\nPuestos de las previas hasta la sem. {week - 1} frente a un recálculo aparte")
+    n = distintos = 0
+    for bloque, col, asc in (("ATAQUE", "posteam", False), ("DEFENSA", "defteam", True)):
+        val = {"EPA/jugada": d.groupby(col).epa.mean(),
+               "EPA/pase": d[db].groupby(col).epa.mean(),
+               "EPA/carrera": d[~db].groupby(col).epa.mean(),
+               "Éxito": d.groupby(col).exito.mean(),
+               "Explosivas": d.groupby(col).expl.mean()}
+        equipo = None
+        for l in txt.splitlines():
+            m = re.match(r"^\s{2}([A-Z]{2,3}) \(", l)
+            if m:
+                equipo = m.group(1)
+            if not (equipo and l.strip().startswith(bloque + ":")):
+                continue
+            celdas = l.split(":", 1)[1].split(" · ")
+            for k, v in val.items():
+                celda = next((c.strip() for c in celdas if c.strip().startswith(k)), "")
+                m = re.search(r"\((\d+)º\)$", celda)
+                real = int(v.rank(ascending=asc, method="min")[equipo])
+                n += 1
+                if not m or int(m.group(1)) != real:
+                    distintos += 1
+                    lineas.append(f"  ❌ {equipo} {bloque.lower()}: previas «{celda or k + ' no encontrado'}» · "
+                                  f"recálculo {real}º")
+    if not n:
+        distintos = 1
+        lineas.append("  ❌ no se ha podido leer ningún puesto de previas_numeros")
+    elif not distintos:
+        lineas.append(f"  OK {n} de {n} puestos iguales")
+    return malas + distintos
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--season", type=int, required=True)
@@ -177,8 +238,9 @@ def main():
     lineas = [f"CRUCE EXTERNO — {a.season} sem. {a.week} — boxscore de ESPN "
               f"(site.api.espn.com), {time.strftime('%Y-%m-%d %H:%M')}",
               "Una cifra con ❌ NO se publica: o nuestro cálculo está mal o mide otra cosa."]
-    malas = cruce_partidos(a.season, a.week, lineas) + cruce_temporada(a.season, a.week, lineas)
-    lineas.insert(2, f"RESULTADO: {'TODO CUADRA' if not malas else f'{malas} cifras NO cuadran'}")
+    malas = cruce_partidos(a.season, a.week, lineas) + cruce_temporada(a.season, a.week, lineas) \
+        + control_epa(a.season, a.week, lineas)
+    lineas.insert(2, f"RESULTADO: {'TODO CUADRA' if not malas else f'{malas} comprobaciones NO cuadran'}")
     ruta = salida(f"cruce_externo_{a.season}.txt", a.season, a.week)
     with open(ruta, "w", encoding="utf-8") as f:
         f.write("\n".join(lineas) + "\n")

@@ -143,6 +143,8 @@ wr2_input = input("WR 2 (apellido o nombre parcial, p.ej. Hill): ").strip()
 
 # ── DATA ───────────────────────────────────────────────────────────────────────
 df, SEASON = cargar_pbp(SEASON)
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+df = df[df["two_point_attempt"] != 1].copy()
 
 # Separacion media al recibir (Next Gen Stats). Sustituye a "Tasa recepción",
 # que correlaciona -0.747 con el aDOT (medido sobre 2025): medía la profundidad

@@ -138,7 +138,9 @@ team_input = input("Equipo (siglas, ej: DEN — Enter = heatmap 32 equipos): ").
 
 # ── DATOS ──────────────────────────────────────────────────────────────────────
 # Dropbacks encajados por cada defensa: es el denominador de la tasa de presion
-df, SEASON = cargar_pbp(SEASON, columns=["defteam", "qb_dropback"])
+df, SEASON = cargar_pbp(SEASON, columns=["defteam", "qb_dropback", "two_point_attempt"])
+# Una conversion de dos puntos no es un dropback oficial
+df = df[df["two_point_attempt"] != 1].copy()
 df["qb_dropback"] = pd.to_numeric(df["qb_dropback"], errors="coerce")
 dropbacks = df[(df["qb_dropback"] == 1) & df["defteam"].notna()] \
     .groupby("defteam").size()

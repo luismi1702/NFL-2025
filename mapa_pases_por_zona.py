@@ -56,6 +56,8 @@ QB_INPUT = input("Nombre del QB (ej: Mahomes, Lamar, Allen): ").strip()
 
 # ── CARGA DE DATOS ────────────────────────────────────────────────────────────
 df, SEASON = cargar_pbp(SEASON)
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+df = df[df["two_point_attempt"] != 1].copy()
 print(f"PBP {SEASON}: {len(df):,} jugadas REG")
 df["week"]          = pd.to_numeric(df["week"],          errors="coerce")
 df["air_yards"]     = pd.to_numeric(df["air_yards"],     errors="coerce")

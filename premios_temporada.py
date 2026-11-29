@@ -40,6 +40,8 @@ TOP = 5
 
 # ── DATOS ─────────────────────────────────────────────────────────────────────
 pbp, SEASON = cargar_pbp(SEASON)
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+pbp = pbp[pbp["two_point_attempt"] != 1].copy()
 SEMANA = week_cli()
 if SEMANA:
     pbp = pbp[pbp["week"] <= SEMANA]

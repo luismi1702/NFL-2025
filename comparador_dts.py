@@ -112,6 +112,8 @@ print(f"DTs con ≥{MIN_GAMES} partidos: {len(dt_stats)}")
 
 # ── DATA — PBP ─────────────────────────────────────────────────────────────────
 df_pbp, SEASON = cargar_pbp(SEASON)
+# Sin conversiones de dos puntos: nflverse les da EPA de +-1 (regla del 18-nov-2026)
+df_pbp = df_pbp[df_pbp["two_point_attempt"] != 1].copy()
 print(f"PBP {SEASON}: {len(df_pbp):,} jugadas REG")
 to_num(df_pbp, ["epa", "sack"])
 

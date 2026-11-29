@@ -70,6 +70,18 @@ def epa_color(val):
     return "#06d6a0" if val >= 0 else "#ef476f"
 
 
+def sin_2pt(d):
+    """Sin conversiones de dos puntos (regla del 18-nov-2026): nflverse les da
+    EPA de +-1 y tampoco cuentan en el boxscore oficial."""
+    return d[pd.to_numeric(d["two_point_attempt"], errors="coerce").fillna(0) != 1]
+
+
+def es_dropback(d):
+    """Pase = dropbacks (con sacks y scrambles); el resto, carreras diseñadas."""
+    return ((pd.to_numeric(d["qb_dropback"], errors="coerce").fillna(0) == 1)
+            | d["play_type"].eq("pass"))
+
+
 def top_player_epa(game_df, play_types, player_col, excluir=None):
     """Return (name, epa_sum) for the player with highest summed EPA.
     excluir: nombres a descartar (ej. el QB en el apartado RB, cuyos
@@ -197,17 +209,17 @@ team_stats = {}
 
 for team in [team_a, team_b]:
     off_all   = game_df[game_df["posteam"] == team]
-    off_plays = off_all[
+    off_plays = sin_2pt(off_all[
         off_all["play_type"].isin(["pass", "run"]) &
         off_all["epa"].notna()
-    ]
+    ])
     off_epa_play  = off_plays["epa"].mean() if not off_plays.empty else float("nan")
     off_epa_total = off_plays["epa"].sum()  if not off_plays.empty else float("nan")
     n_plays       = len(off_plays)
 
     # ── Boxscore ──────────────────────────────────────────────────────────
-    pass_p = off_all[off_all["play_type"] == "pass"]
-    run_p  = off_all[off_all["play_type"] == "run"]
+    pass_p = sin_2pt(off_all[off_all["play_type"] == "pass"])
+    run_p  = sin_2pt(off_all[off_all["play_type"] == "run"])
 
     comp     = int(pass_p["complete_pass"].fillna(0).sum())
     inc      = int(pass_p["incomplete_pass"].fillna(0).sum())
@@ -223,8 +235,9 @@ for team in [team_a, team_b]:
     rush_td  = int(run_p["rush_touchdown"].fillna(0).sum())
 
     total_yds = int(off_plays["yards_gained"].fillna(0).sum())
-    epa_pass  = pass_p["epa"].mean() if len(pass_p) else float("nan")
-    epa_run   = run_p["epa"].mean()  if len(run_p)  else float("nan")
+    _db       = es_dropback(off_plays)
+    epa_pass  = off_plays.loc[_db, "epa"].mean()
+    epa_run   = off_plays.loc[~_db, "epa"].mean()
 
     tdc = int(off_all["third_down_converted"].fillna(0).sum())
     tdf = int(off_all["third_down_failed"].fillna(0).sum())
@@ -269,8 +282,8 @@ for team in [team_a, team_b]:
     # QB = quien mas dropbacks jugo, no quien mas EPA sumo: un pase de truco
     # de un receptor (Z.Flowers, BAL @ ATL sem. 5 de 2026) le quitaba la linea
     # al quarterback de verdad
-    _dp = game_df[(game_df["posteam"] == team) & (game_df["play_type"] == "pass")
-                  & game_df["epa"].notna()]
+    _dp = sin_2pt(game_df[(game_df["posteam"] == team) & (game_df["play_type"] == "pass")
+                          & game_df["epa"].notna()])
     if passer_col and _dp[passer_col].notna().any():
         qb_name = _dp[passer_col].value_counts().idxmax()
         qb_epa = _dp.loc[_dp[passer_col] == qb_name, "epa"].sum()
@@ -281,8 +294,8 @@ for team in [team_a, team_b]:
                  if passer_col else set()
     # RB = quien mas acarreos tuvo (misma razon: un end-around suelto ponia a
     # J.Jefferson o a J.Smith-Njigba de RB)
-    _dr = game_df[(game_df["posteam"] == team) & (game_df["play_type"] == "run")
-                  & game_df["epa"].notna()]
+    _dr = sin_2pt(game_df[(game_df["posteam"] == team) & (game_df["play_type"] == "run")
+                          & game_df["epa"].notna()])
     if rusher_col:
         _dr = _dr[_dr[rusher_col].notna() & ~_dr[rusher_col].isin(qbs_equipo)]
     if rusher_col and not _dr.empty:
@@ -290,7 +303,7 @@ for team in [team_a, team_b]:
         rb_epa = _dr.loc[_dr[rusher_col] == rb_name, "epa"].sum()
     else:
         rb_name, rb_epa = "N/D", float("nan")
-    wr_name, wr_epa   = top_player_epa(game_df[game_df["posteam"] == team],
+    wr_name, wr_epa   = top_player_epa(sin_2pt(game_df[game_df["posteam"] == team]),
                                         ["pass"], receiver_col)
 
     team_stats[team] = {
@@ -676,9 +689,9 @@ FACETAS_CFG = {
 def facetas(sub):
     """Diccionario faceta -> (valor, n) sobre un conjunto de jugadas ofensivas."""
     out = {}
-    pr  = sub[sub["play_type"].isin(["pass", "run"]) & sub["epa"].notna()]
-    pas = pr[pr["play_type"] == "pass"]
-    run = pr[pr["play_type"] == "run"]
+    pr  = sin_2pt(sub[sub["play_type"].isin(["pass", "run"]) & sub["epa"].notna()])
+    pas = pr[es_dropback(pr)]
+    run = pr[~es_dropback(pr)]
 
     out["EPA / pase"]    = (pas["epa"].mean() if len(pas) else float("nan"), len(pas))
     out["EPA / carrera"] = (run["epa"].mean() if len(run) else float("nan"), len(run))
@@ -698,8 +711,9 @@ def facetas(sub):
         wpres = pd.to_numeric(pas["was_pressure"], errors="coerce").fillna(0)
         out["Presión sufrida"] = (wpres.mean() * 100, len(pas))
 
-    expl = int((pas["yards_gained"].fillna(0) >= 20).sum() +
-               (run["yards_gained"].fillna(0) >= 10).sum())
+    # Explosivas por tipo de jugada, como en el boxscore: un scramble de 10+ cuenta
+    expl = int((pr.loc[pr["play_type"] == "pass", "yards_gained"].fillna(0) >= 20).sum() +
+               (pr.loc[pr["play_type"] == "run", "yards_gained"].fillna(0) >= 10).sum())
     out["Jugadas explosivas"] = (expl / len(pr) * 100 if len(pr) else float("nan"), len(pr))
 
     deep = pas[pas["air_yards"].fillna(-99) >= 15]

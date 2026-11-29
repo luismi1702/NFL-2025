@@ -61,14 +61,25 @@ def tercer_down(df: pd.DataFrame, col: str) -> pd.DataFrame:
     return g
 
 
+def jugadas_epa(df: pd.DataFrame) -> pd.DataFrame:
+    """Pases y carreras sin conversiones de dos puntos (nflverse les da EPA de
+    +-1) y con el pase separado de la carrera como manda la regla del
+    18-nov-2026: pase = dropbacks (con sacks y scrambles), carrera = diseñadas.
+    Previas.py se quedo sin ella hasta el 29-nov-2026."""
+    sub = df[df["play_type"].isin(["pass", "run"])
+             & (pd.to_numeric(df["two_point_attempt"], errors="coerce").fillna(0) != 1)].copy()
+    sub["es_pase"] = (pd.to_numeric(sub["qb_dropback"], errors="coerce").fillna(0) == 1)                      | sub["play_type"].eq("pass")
+    return sub
+
+
 def compute_offense(df: pd.DataFrame) -> pd.DataFrame:
-    sub = df[df["play_type"].isin(["pass","run"])].copy()
+    sub = jugadas_epa(df)
     g = sub.groupby("posteam", dropna=True)
     out = pd.DataFrame(index=g.size().index)
     out["EPA/jugada"]        = g["epa"].mean()
     out["Éxito (%)"]         = g["epa"].apply(success_rate)
-    out["EPA/pase"]          = sub.loc[sub["play_type"]=="pass"].groupby("posteam")["epa"].mean()
-    out["EPA/carrera"]       = sub.loc[sub["play_type"]=="run"].groupby("posteam")["epa"].mean()
+    out["EPA/pase"]          = sub.loc[sub["es_pase"]].groupby("posteam")["epa"].mean()
+    out["EPA/carrera"]       = sub.loc[~sub["es_pase"]].groupby("posteam")["epa"].mean()
     sub["explosive"]         = explosive_mask(sub)
     out["Explosivas (%)"]    = sub.groupby("posteam")["explosive"].mean().mul(100)
     out["EPA 1º down"]       = sub.loc[sub["down"]==1].groupby("posteam")["epa"].mean()
@@ -78,13 +89,13 @@ def compute_offense(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 def compute_defense(df: pd.DataFrame) -> pd.DataFrame:
-    sub = df[df["play_type"].isin(["pass","run"])].copy()
+    sub = jugadas_epa(df)
     g = sub.groupby("defteam", dropna=True)
     out = pd.DataFrame(index=g.size().index)
     out["EPA/jugada permitido"]   = g["epa"].mean()
     out["Éxito permitido (%)"]    = g["epa"].apply(success_rate)
-    out["EPA/pase permitido"]     = sub.loc[sub["play_type"]=="pass"].groupby("defteam")["epa"].mean()
-    out["EPA/carrera permitido"]  = sub.loc[sub["play_type"]=="run"].groupby("defteam")["epa"].mean()
+    out["EPA/pase permitido"]     = sub.loc[sub["es_pase"]].groupby("defteam")["epa"].mean()
+    out["EPA/carrera permitido"]  = sub.loc[~sub["es_pase"]].groupby("defteam")["epa"].mean()
     sub["explosive"]              = explosive_mask(sub)
     out["Explosivas permitidas (%)"] = sub.groupby("defteam")["explosive"].mean().mul(100)
     out["3er down permitido (%)"] = tercer_down(df, "defteam")["pct"]
@@ -104,8 +115,16 @@ def compute_drive_level(df: pd.DataFrame):
     groups = dsub.groupby(["game_id","drive"], dropna=False, sort=False)
     recs = []
     for (gid, drv), g in groups:
-        posteam = g["posteam"].iloc[0]
-        defteam = g["defteam"].iloc[0]
+        # El equipo de la serie es el de su primera jugada de scrimmage, no el
+        # de la primera fila: en un onside kick recuperado la serie arranca con
+        # el kickoff, que nflverse da al que recibe (KC @ ATL, sem. 10 de 2026:
+        # la visita de ATL se le apuntaba a KC; lo cazo cruce_externo.py)
+        jug = g[g["play_type"].isin(["pass", "run", "field_goal", "no_play",
+                                     "qb_kneel", "qb_spike", "punt"])]
+        if "play_id" in jug.columns:
+            jug = jug.sort_values("play_id")
+        primera = (jug if len(jug) else g).iloc[0]
+        posteam, defteam = primera["posteam"], primera["defteam"]
         if pd.isna(posteam):
             continue
         start_y = g["yardline_100"].iloc[0] if "yardline_100" in g.columns else np.nan
@@ -438,7 +457,8 @@ def construir_radar(d, season, semana):
                             DatosNoDisponibles)
     fuentes = set()
     p = d[d.play_type.isin(["pass", "run"]) & d.epa.notna() & d.posteam.notna()
-          & (d.qb_kneel != 1) & (d.qb_spike != 1)].copy()
+          & (d.qb_kneel != 1) & (d.qb_spike != 1)
+          & (d.two_point_attempt != 1)].copy()
     p["db"] = p.qb_dropback == 1
     p["run"] = (p.play_type == "run") & (p.qb_scramble != 1)
     p["all"] = True
@@ -534,7 +554,12 @@ def construir_radar(d, season, semana):
                       fam=fam, base=base, elige=elige)
 
     # Series: three-and-outs, perdidas y series con puntos
-    ser = d[d.posteam.notna() & d.fixed_drive.notna()].groupby(["game_id", "fixed_drive"]).agg(
+    # Las jugadas de scrimmage van delante para que el equipo de la serie no
+    # salga del kickoff (onside recuperado; ver compute_drive_level)
+    _s = d[d.posteam.notna() & d.fixed_drive.notna()]
+    _s = _s.assign(_saque=_s.play_type.isin(["kickoff", "extra_point"]) | _s.play_type.isna()).sort_values(
+        ["game_id", "fixed_drive", "_saque", "play_id"])
+    ser = _s.groupby(["game_id", "fixed_drive"]).agg(
         posteam=("posteam", "first"), defteam=("defteam", "first"),
         res=("fixed_drive_result", "first"), fd=("drive_first_downs", "first")).reset_index()
     ser["tao"] = (ser.res == "Punt") & (ser.fd == 0)
