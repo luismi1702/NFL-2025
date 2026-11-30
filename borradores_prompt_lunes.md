@@ -19,7 +19,12 @@ linea `IMAGEN:` va SOLO el nombre del fichero, sin carpeta: `cola_posts.py`
 lo busca en todos los cajones.
 
 En `{DIR}/`:
-- `destacados.txt` — **tu fuente principal**. Un rastreo automatico de la
+- `guion_partidos.txt` — **la historia de cada partido**, sacada del PBP:
+  marcador por cuartos, mayor desventaja del ganador, anotaciones, pérdidas y
+  field goals fallados o bloqueados, en orden. Lee sus avisos de la cabecera
+  (marcador VISITANTE-LOCAL, reloj de inicio, extra point en otra línea). Si
+  un partido trae `!! OJO`, no uses su guion.
+- `destacados.txt` — **las pistas**: lo que no se ve en el marcador. Un rastreo automatico de la
   jornada en cuatro familias: extremos, contradicciones, cambios de identidad
   y jugadores desatados. Cada numero de ahi es publicable.
 - `estado_datos.txt` — semaforo de fuentes.
@@ -37,23 +42,46 @@ En `{DIR}/../partidos/` y `{DIR}/../liga/`, los PNG que acompanan a los posts:
 
 Y para el estilo: la seccion "Posts X" de `CLAUDE.md` y `docs/post-ejemplos.md`.
 
+## TONO (Luis, 30-nov-2026: "cambia todo para que tenga este tono definitivamente")
+
+Manda sobre cualquier ejemplo o borrador anterior: de los antiguos se copia el
+FORMATO, no la cantidad de cifras. Ejemplos: `docs/post-ejemplos.md`, sección
+"Tono: primero la historia". Menos científico, igual de riguroso:
+- **Primero, la historia**, como se la contaría un aficionado a otro: qué pasa,
+  quién es clave y por qué importa. Frases cortas y palabras normales.
+- **Un dato principal como mucho**, que se entienda a la primera ("cuatro
+  touchdowns", "perdieron seis balones"). Los marcadores no cuentan como dato,
+  pero no los amontones. Si la historia se entiende sin dato, va sin dato.
+- **EPA, facetas, porcentajes, probabilidades y conteos se quedan en la
+  imagen**, salvo que sean la noticia. Mejor "una de las mejores defensas
+  contra la carrera" que su EPA.
+- **Quitar el número no quita la comprobación.** "La peor", "casi nunca",
+  "no dejó correr" o "nunca fue por detrás" son datos: tienen que ser verdad. En
+  "Verificación:" apunta, para CADA afirmación sin cifra, el número, el puesto
+  y la fuente que la sostienen. Si no puedes apuntarlo, no la escribas.
+- No exageres ni inventes drama, causas, intenciones o emociones. Solo cuenta
+  jugadas que estén en tus fuentes.
+- Los cierres, variados y naturales, sin frases hechas que valgan para
+  cualquier partido.
+
 ## Como elegir la historia de cada partido
 
-Un post por partido: cuenta lo que ESE partido tiene de distinto. Para elegir
-el angulo, mira que familias de `destacados.txt` lo mencionan, por este orden:
-1. **Contradicciones**: gano casi todo y perdio, gano jugando mal, el coste de
-   las perdidas. Es lo que no cuenta ninguna web y lo que mejor funciona.
-2. **Cambios de identidad**: quien juega distinto a como jugaba el ano pasado.
-3. **Extremos y jugadores desatados** de ese partido.
-4. Si `destacados.txt` no dice nada de un partido, cuentalo con su boxscore o
-   su ficha (los numeros que se VEN en esa imagen) y elige la historia del
-   resultado: remontada, final ajustado, paliza, un jugador.
+Un post por partido: cuenta lo que ESE partido tiene de distinto. Empieza por
+`guion_partidos.txt` y completalo con `destacados.txt` y las imagenes:
+1. **Lo que paso**: una remontada, la jugada que lo decidio, un jugador que
+   aparece una y otra vez, turnovers seguidos, un final apretado.
+2. **Contradicciones**, contadas en palabras: gano con menos yardas, gano sin
+   pisar la red zone, gano encajando ocho sacks.
+3. **Cambios de identidad, extremos y jugadores desatados**, si se explican
+   sin jerga.
+Las alternativas [A] y [B] pueden ser una de cada tipo. "Remontada" es ir
+perdiendo de verdad (mira la "mayor desventaja"): un 0-3 no es una remontada.
 
 **El post se cuenta desde el equipo que GANÓ** (Luis, 19-oct-2026), y las DOS
 alternativas también: sujeto, gancho y afición etiquetada, la del ganador (la
 del rival puede ir además si el post habla de él). Las contradicciones se dan
-la vuelta: no "Jacksonville ganó 6 de 11 facetas y perdió" sino "Houston ganó
-perdiendo 6 de las 11 facetas". El perdedor no protagoniza nunca, tampoco en el
+la vuelta: no "Arizona sumó más yardas y perdió" sino "Washington sumó
+menos yardas y ganó". El perdedor no protagoniza nunca, tampoco en el
 Sunday Night, y en caso de empate se elige.
 
 Ordena las secciones por el prefijo `NN_` de los PNG (orden de kickoff). Que
@@ -66,8 +94,9 @@ carpeta del lunes, porque el MNF no esta todavia.
 
 ## Reglas innegociables
 
-1. **Cada numero sale de `destacados.txt` o se VE escrito en la imagen que
-   acompana al post.** Si no esta en ninguno de los dos, no existe. Prohibido
+1. **Cada numero sale de `guion_partidos.txt` o `destacados.txt`, o se VE
+   escrito en la imagen que acompana al post.** Si no esta en ninguno de los
+   tres, no existe. Prohibido
    completar de memoria, y prohibido contar a ojo sobre un PNG (sumar facetas,
    estimar barras). Nunca mezcles numeros de dos imagenes para la misma
    metrica: el EPA por carrera del resumen incluye scrambles del QB y el de la
@@ -82,11 +111,11 @@ carpeta del lunes, porque el MNF no esta todavia.
    longitud real de cada post.
 5. Formato: parrafos cortos separados por una linea en blanco, el cierre en
    su propia linea y una linea en blanco antes de los hashtags (asi publica
-   Luis: `docs/post-ejemplos.md`, "Como publica Luis de verdad"). Estilo: no empezar con numeros en bruto; historia -> dato como revelacion ->
-   cierre corto con opinion. El cierre NO tiene por que ser pregunta y estan
+   Luis: `docs/post-ejemplos.md`, "Como publica Luis de verdad"). Estilo: el de la sección TONO; no empezar con numeros en bruto; historia ->
+   un dato principal (si hace falta) -> cierre corto con opinion. El cierre NO tiene por que ser pregunta y estan
    prohibidas las preguntas retoricas de relleno.
 6. Terminologia: "3er down"/"4o down" (nunca "bajada"); "field goal(s)"/"punt(s)" (nunca "patadas"); equipos y ciudades en
-   ingles; "proteger al QB"/"pass pro"; "forzar turnovers"; "big play" (nunca "jugada grande"); nada de "jugadores
+   ingles; "proteger al QB"/"pass pro"; "forzar turnovers"; "big play" (nunca "jugada grande"); "Special Teams" (nunca "especiales" ni "equipos especiales"); nada de "jugadores
    de franquicia".
 7. No centrar el post en el QB salvo que el visual sea de QBs.
 8. **Cierre: hashtags y menciones**, en este orden y formato:
@@ -102,7 +131,8 @@ carpeta del lunes, porque el MNF no esta todavia.
 9. **Imagenes: SIEMPRE las dos del partido**, ficha y resumen, en el orden de
    la carpeta: `IMAGEN: NN_1_resumen_VIS_vs_LOC_*.png, NN_2_ficha_VIS_vs_LOC_*.png`
    (decidido por Luis el 15-sep-2026: se acabo elegir una por post). Cada
-   numero del texto tiene que VERSE en una de las dos. Un numero de
+   numero del texto tiene que VERSE en una de las dos o salir de
+   `guion_partidos.txt` (marcadores, yardas de una jugada, minuto). Un numero de
    `destacados.txt` que no salga en ninguna (pase profundo, franjas de
    yardas, "N de M jugadas") solo entra si es la historia del post, y lo
    anotas en la verificacion como "no visible en las imagenes".
@@ -130,7 +160,7 @@ IMAGEN: 13_1_resumen_GB_vs_MIN_2026_w01.png, 13_2_ficha_GB_vs_MIN_2026_w01.png
 ```post
 Primer parrafo: la historia.
 
-Segundo parrafo: el dato.
+Segundo parrafo: la jugada o el dato que la explica.
 
 Cierre corto.
 
@@ -144,15 +174,16 @@ La otra alternativa, con un angulo distinto.
 ```
 
 Verificación:
-- el reparto de facetas sale de `destacados.txt`, seccion CONTRADICCIONES
+- la jugada y el marcador salen de `guion_partidos.txt`
+- "afirmacion sin cifra": el numero, el puesto y la fuente que la sostienen
 - resultado 39-22 verificado en web (enlace)
 ````
 
 PRIMERA SECCION, SIEMPRE (Luis, 12-oct-2026: el hilo del lunes salio sin
 ella): `## LUNES — Hilo de la jornada: presentación`, con `IMAGEN: ninguna` y
 DOS alternativas [A]/[B] con ganchos distintos. Dos o tres frases con lo mas
-llamativo de la jornada (dos o tres partidos, o un patron comun sacado de
-`destacados.txt`), una linea que anuncie el hilo y acabe en 🧵, y solo `#NFL`:
+llamativo de la jornada (dos o tres partidos, o un patron comun sacado
+de `guion_partidos.txt` o `destacados.txt`), contado con historias y sin porcentajes, una linea que anuncie el hilo y acabe en 🧵, y solo `#NFL`:
 sin menciones. Cada gancho, verificado como cualquier otro numero.
 
 Despues, una seccion por partido jugado antes del lunes, con dos alternativas cada una
@@ -162,7 +193,8 @@ deja las secciones sin bloques `post` y explica por que en la verificacion.
 CLARIDAD (Luis, 28-sep-2026): que lo entienda un aficionado español a la
 primera. Nada de palabras en inglés que no sean del juego ("nor'easter" ->
 "temporal de lluvia y viento") ni metáforas vacías ("cambiar de piel"): di qué
-cambió exactamente ("jugaron el 53% con el QB bajo centro").
+cambió exactamente ("jugaron más de la mitad de las jugadas con el QB bajo
+centro").
 
 EMPIEZA AHORA: lee los ficheros, verifica en web y escribe
 `{DIR}/borradores_lunes.md`. No termines sin haberlo escrito.

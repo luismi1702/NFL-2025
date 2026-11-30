@@ -788,6 +788,11 @@ def pasos_del_dia(dia, SEASON, W, txt_dir, ok):
         ok.append(paso("destacados de la jornada",
                        ["destacados.py", "--season", str(SEASON), "--week", str(W)],
                        captura=os.path.join(txt_dir, "destacados.txt")))
+        # Con el guion el redactor cuenta la historia sin inventarla (tono
+        # del 30-nov-2026). Tambien el martes (MNF) y el viernes (TNF)
+        ok.append(paso("guion de los partidos",
+                       ["guion_partidos.py", "--season", str(SEASON), "--week", str(W)],
+                       captura=os.path.join(txt_dir, "guion_partidos.txt")))
         # Los posts se escriben con la Review de SumerSports leida (llega
         # hacia las 14:00): si aun no esta, los escribe boletin() al leerla
         if os.path.exists(os.path.join(txt_dir, "ideas_boletin_review.md")):
@@ -853,6 +858,9 @@ def pasos_del_dia(dia, SEASON, W, txt_dir, ok):
         ok.append(paso("destacados del TNF",
                        ["destacados.py", "--season", str(SEASON), "--week", str(W)],
                        captura=os.path.join(txt_dir, "destacados_tnf.txt")))
+        ok.append(paso("guion de los partidos",
+                       ["guion_partidos.py", "--season", str(SEASON), "--week", str(W)],
+                       captura=os.path.join(txt_dir, "guion_partidos.txt")))
         ok.append(borradores(txt_dir, W, "borradores_prompt_viernes.md",
                              extra={"PARTIDOS": partidos_anoche}))
         # Cruces de la jornada (03-oct-2026): los choques y ventajas de cada
@@ -875,6 +883,9 @@ def pasos_del_dia(dia, SEASON, W, txt_dir, ok):
         # a estas horas ya esta publicado. Los demas partidos salen identicos.
         ok.append(resumenes(SEASON, W))
         ok.append(fichas(SEASON, W))
+        ok.append(paso("guion de los partidos",
+                       ["guion_partidos.py", "--season", str(SEASON), "--week", str(W)],
+                       captura=os.path.join(txt_dir, "guion_partidos.txt")))
         # MIERCOLES: power rankings + MVPs de la jornada (TXT para el post)
         ok.append(paso("power rankings", ["power_rankings.py", "--week", str(W)],
                        captura=os.path.join(txt_dir, "power_rankings.txt")))

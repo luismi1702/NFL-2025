@@ -18,9 +18,10 @@ lado. En la linea `IMAGEN:` va SOLO el nombre del fichero, sin carpeta.
   (visitas a la red zone, FG intentados) y el TITULAR que lleva cada PNG.
   **Desde oct-2026 el PNG solo enseña siete cruces** (EPA por jugada, jugadas
   con éxito, EPA por pase, EPA por carrera, explosivas, conversión en 3er down
-  y TD en red zone) y el FG%. El tuit usa SOLO esas metricas, para que el
-  numero del texto y el de la imagen sean el mismo (regla de CLAUDE.md). La
-  conversión en 3er down va con su conteo ("25 de 47"), como la red zone. El
+  y TD en red zone) y el FG%. El tuit usa SOLO esas metricas, con cifra o
+  en palabras, para que el texto y la imagen digan lo mismo (regla de
+  CLAUDE.md). Si das la cifra de 3er down o de red zone, va con su conteo
+  ("25 de 47"). El
   EPA en 1er down, el EPA en 3er/4º down y la distancia en 3er down del TXT
   no salen en la imagen: no se usan.
   El tuit no puede contradecir el titular del PNG; puede contarlo con otras
@@ -48,9 +49,32 @@ lado. En la linea `IMAGEN:` va SOLO el nombre del fichero, sin carpeta.
   pasan por nuestras. En la nota de verificacion de cada seccion apunta que
   idea del boletin usaste o por que no. Si el fichero no existe, para y dilo:
   el hilo no se escribe sin la Preview (regla del 30-sep-2026).
-- `docs/post-ejemplos.md`, seccion "Como publica Luis de verdad": el estilo
-  REAL de la cuenta, con un hilo de previas publicado. Imitalo.
+- `docs/post-ejemplos.md`, seccion "Como publica Luis de verdad": el
+  FORMATO real de un hilo de previas. El tono es el de la sección TONO: los
+  ejemplos anteriores al 30-nov-2026 llevan demasiadas cifras.
 - `docs/cuentas-fans.md` — las unicas menciones permitidas.
+
+## TONO (Luis, 30-nov-2026: "cambia todo para que tenga este tono definitivamente")
+
+Manda sobre cualquier ejemplo o borrador anterior: de los antiguos se copia el
+FORMATO, no la cantidad de cifras. Ejemplos: `docs/post-ejemplos.md`, sección
+"Tono: primero la historia". Menos científico, igual de riguroso:
+- **Primero, la historia**, como se la contaría un aficionado a otro: qué pasa,
+  quién es clave y por qué importa. Frases cortas y palabras normales.
+- **Un dato principal como mucho**, que se entienda a la primera ("cuatro
+  touchdowns", "perdieron seis balones"). Los marcadores no cuentan como dato,
+  pero no los amontones. Si la historia se entiende sin dato, va sin dato.
+- **EPA, facetas, porcentajes, probabilidades y conteos se quedan en la
+  imagen**, salvo que sean la noticia. Mejor "una de las mejores defensas
+  contra la carrera" que su EPA.
+- **Quitar el número no quita la comprobación.** "La peor", "casi nunca",
+  "no dejó correr" o "nunca fue por detrás" son datos: tienen que ser verdad. En
+  "Verificación:" apunta, para CADA afirmación sin cifra, el número, el puesto
+  y la fuente que la sostienen. Si no puedes apuntarlo, no la escribas.
+- No exageres ni inventes drama, causas, intenciones o emociones. Solo cuenta
+  jugadas que estén en tus fuentes.
+- Los cierres, variados y naturales, sin frases hechas que valgan para
+  cualquier partido.
 
 ## El hilo
 
@@ -83,22 +107,28 @@ no lo nombres y anotalo en la verificacion para revisarlo el lunes.
 
 - Parrafos cortos separados por una linea en blanco, y linea en blanco antes
   de los hashtags. Nunca un bloque unico.
-- Dos datos que CHOQUEN (el ataque de uno contra la defensa del otro, un
-  record que no cuadra con sus numeros) y una frase corta de cierre con
-  opinion. 200-260 caracteres. Ejemplos de cierre de la cuenta: "Mal cóctel
+- UN choque que se entienda a la primera (el ataque de uno contra la defensa
+  del otro, un record que no cuadra con su juego), contado EN PALABRAS y con
+  una sola cifra como mucho, y una frase corta de cierre con opinion. Los
+  records, solo si son parte de la historia. Mejor 180 caracteres claros que
+  270 apretados. Ejemplo (30-nov-2026): "A Carolina cuesta hacerle jugadas
+  explosivas, pero en la red zone tiene la peor defensa de la NFL."
+- Puestos en palabras: "el mejor" o "la peor" = 1º o 32º; "una de las mejores"
+  o "una de las peores" = entre los 5 primeros o los 5 ultimos. Ejemplos de cierre de la cuenta: "Mal cóctel
   para los Colts.", "Si alguien pasa de 20, gana.", "Partido de pocos puntos."
-- Que los angulos varien a lo largo del hilo: no catorce tuits de EPA por
-  jugada. Hay pase, carrera, éxito, red zone, explosivas y field goals.
+- Que los angulos varien a lo largo del hilo, y tambien la forma de las
+  frases: no catorce "X es bueno en esto, pero Y es malo en lo otro". Hay
+  pase, carrera, éxito, red zone, explosivas y field goals.
 - Estilo de la cuenta, obligatorio:
-  - Decimales con COMA y con signo en EPA: `+0,34`, `-0,25`. Porcentajes
+  - Si una cifra es la noticia: decimales con COMA y con signo en EPA: `+0,34`, `-0,25`. Porcentajes
     redondos, como en el PNG (`57%`).
   - Rangos en ordinal y en prosa: `30º ataque`, `la 2ª mejor defensa`, `la
     peor defensa de la NFL contra el pase`. NUNCA `#12`.
-  - Un % pequeño se cuenta con su conteo: "8 visitas a la red zone y las 8
+  - Si hace falta un %, mejor con su conteo: "8 visitas a la red zone y las 8
     acabaron en TD" es mejor que "100%". Y un % con muestra ridicula (FG% con
     un solo intento, red zone con 1 visita) NO se usa.
 - Terminologia: "3er down"/"4º down" (nunca "bajada"); "field goal(s)"/"punt(s)" (nunca "patadas"); equipos y ciudades en
-  ingles (New England); "proteger al QB"; "forzar turnovers"; "big play" (nunca "jugada grande"); nada de
+  ingles (New England); "proteger al QB"; "forzar turnovers"; "big play" (nunca "jugada grande"); "Special Teams" (nunca "especiales" ni "equipos especiales"); nada de
   "jugadores de franquicia".
 - No centrar el tuit en el QB. Una baja de QB se cuenta en una frase si
   cambia el partido.
@@ -166,7 +196,7 @@ Texto del tuit, tal cual se publica.
 ```
 
 Verificación:
-- BUF 1º en EPA/jugada (+0,34): previas_numeros, BUF
+- "el mejor ataque": BUF, 1º en EPA/jugada (+0,34), previas_numeros
 - record 0-2 de LAC: previas_numeros
 ````
 
@@ -182,7 +212,8 @@ inventes: escribe las secciones sin bloques `post` y explica por que.
 CLARIDAD (Luis, 28-sep-2026): que lo entienda un aficionado español a la
 primera. Nada de palabras en inglés que no sean del juego ("nor'easter" ->
 "temporal de lluvia y viento") ni metáforas vacías ("cambiar de piel"): di qué
-cambió exactamente ("jugaron el 53% con el QB bajo centro").
+cambió exactamente ("jugaron más de la mitad de las jugadas con el QB bajo
+centro").
 
 EMPIEZA AHORA: lee los ficheros, verifica en web y escribe
 `{DIR}/borradores_domingo.md`. No termines sin haberlo escrito.

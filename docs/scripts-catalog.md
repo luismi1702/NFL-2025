@@ -100,6 +100,7 @@
 ## Semanales / temporada
 | Script | Descripción |
 |--------|-------------|
+| guion_partidos.py | La historia de cada partido de la jornada desde el PBP: marcador por cuartos, mayor desventaja del ganador, anotaciones, perdidas y field goals fallados o bloqueados. Solo consola/TXT (`textos/guion_partidos.txt`), sin PNG. Lo lanzan los batch de lunes, martes y viernes antes de redactar (tono del 30-nov-2026) |
 | destacados.py | Rastrea la jornada y ORDENA lo que merece post, en cuatro familias: extremos (mejor y peor de cada faceta), contradicciones (gano casi todo y perdio, gano jugando mal, coste de las perdidas), cambios de identidad (bajo centro, pase profundo vs su ano anterior) y jugadores desatados (EPA y cuota de objetivos). Solo consola/TXT, sin PNG. Es la fuente del redactor del lunes |
 | DatoSemana.py | Dato de la semana (rehecho 06-oct-2026): lo más raro de la jornada en 21 situaciones (equipo, 3er down, red zone, shotgun/bajo centro, charting de FTN, personal de Sharp, especiales), contra la jornada y contra todos los partidos desde 2016 (FTN 2022, Sharp 2021). TXT con 8 candidatos; `--elegir N`, `--excluir`, `--sin-ftn` |
 | MVPsSemana.py | Candidatos MVP de la semana |

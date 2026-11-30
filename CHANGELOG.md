@@ -2,6 +2,24 @@
 
 ---
 
+## [2026-11-30] — Lunes w12: hilo de la jornada y Monday con el tono nuevo, que pasa a ser definitivo
+
+**Qué se hizo:**
+- **Publicado el hilo de la jornada** (presentación y 10 partidos, …8746), el primero con el tono nuevo. **Publicada la previa del CAR @ TB [B]** (20:55, …2745), suelta y con dos imágenes; explosivas y red zone comprobadas con los 15 partidos ya jugados de la w12. La última búsqueda de bajas no dio nada actual: valen los partes del 28-nov y la prensa de la tarde. Cola del lunes sin pendientes
+- **Tono definitivo** (Luis): primero la historia y un dato principal como mucho; las piezas de datos conservan los suyos. Cambiado en los seis prompts de borradores, el de podcasts, el verificador y las normas. La verificación no se relaja. "Special Teams" sustituye a "especiales", también en la skill `/publicar`
+- **`guion_partidos.py`** (nuevo, en los batch de lunes, martes y viernes): cuenta cada partido desde el PBP. Sus anotaciones cuadran con ESPN en 43 de 43 partidos; pérdidas y field goals fallados no entran en ese contraste
+- Seguidores: 41, con una mediana de 52 visualizaciones en 433 posts leídos (faltan aperturas de hilo anteriores al 24-oct). La apertura del SEA @ SF tuvo 4.911 y, según Luis, ese hilo trajo 5 seguidores. Apunta a falta de alcance, pero es un solo caso; no hay pruebas de que el tono lo mejore
+- Horarios: los batch van bien y no se cambió ninguna tarea. Windows enseña la próxima ejecución de las semanales una hora antes de la real: mirar `salidas/auto_log.txt`. Solo el dato se adelantó (9:30, 19:00 y 21:30)
+
+**Archivos modificados:** `guion_partidos.py` (nuevo), `semana_auto.py`, los seis `borradores_prompt*.md`, `podcasts_prompt.md`, `verificar_prompt.md`, `CLAUDE.md`, `docs/` (decisiones, post-ejemplos, calendario-posts y scripts-catalog), la skill `/publicar` y, fuera de git, `salidas/2026/w12/` y `lab/verificacion/`
+
+**Pendiente:**
+- Martes 1-dic: revisar con más cuidado los borradores, los primeros con los prompts nuevos (no se ha probado una redacción completa). El post del Monday Night va primero. Batch esperado a las 8:00, sin confirmar desde el cambio de hora
+- Desde el miércoles 2-dic por la tarde: comparar el hilo nuevo con otros hilos de jornada (sin aviso programado)
+- Sin revisar: "especiales" en los PNG y otros scripts, y las horas antiguas del dato en `docs/calendario-posts.md` y `docs/decisiones.md`. Las ideas para crecer (bio, duelos más cortos, menos piezas, responder a diario, La Mina) están sin decidir, y la respuesta a El Capologist es opcional: la pone Luis, revisada antes con el LV 16-13 CLE
+
+---
+
 ## [2026-11-29] — Datos básicos con una sola definición, comprobada con ESPN, e hilo de previas de la w12
 
 **Qué se hizo:**

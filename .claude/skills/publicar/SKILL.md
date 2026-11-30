@@ -99,7 +99,7 @@ trae el JSON no cuadra con esta tabla, se pregunta antes de publicar.
 | Domingo: hilo de previas | presentación + una previa por partido | presentación, ninguna; cada previa, su `NN_preview` (y desde el 11-oct, detrás, el `NN_preview_..._claves`) | los del borrador |
 | Previa suelta (TNF, MNF) | un post | igual que una previa del hilo | los del borrador |
 | Sábado: duelo | hilo | los primeros tuits, un PNG cada uno; los últimos, sin imagen | los del borrador |
-| Miércoles: MVPs | presentación + ataque, defensa, especiales, rookie | presentación, ninguna; cada MVP, una FOTO del jugador en ese partido (ver "Fotos de los MVPs") | los del borrador (cada MVP, su afición) |
+| Miércoles: MVPs | presentación + ataque, defensa, Special Teams, rookie | presentación, ninguna; cada MVP, una FOTO del jugador en ese partido (ver "Fotos de los MVPs") | los del borrador (cada MVP, su afición) |
 | Jueves: bot | post + respuesta "Cómo funciona" | el post, `manning_picks`; la respuesta, ninguna | solo `#NFL`: **ni menciones ni `#Equipo`** (Luis, 15-oct-2026). Si el borrador las trae, se quitan antes (regla 2) |
 | Dato de la semana | un post | su PNG | los del borrador |
 | **Power Rankings** | un post | su PNG | **NINGUNO, ni `#NFL`** (Luis, 14-oct-2026). Si el borrador los trae, se quitan en el borrador antes (regla 2) |
@@ -523,3 +523,12 @@ incorporado a los pasos de arriba no se repite.
     que devuelve el JS (marco de 1568).
   · Para comprobar el hilo entero: abrir el ÚLTIMO tuit y, bajando desde
     arriba, apuntar cada `tweetText` con su nº de `tweetPhoto`.
+- 30-nov-2026, hilo de la jornada w12 (presentación + 10, 13 min): todo salió
+  con la receta del 01-nov; X heredó las menciones desde la 2ª respuesta.
+  · En el 8/10 se cortó la conexión en la misma llamada que comprobaba y
+    publicaba. SÍ había salido: se vio en la pestaña original (compositor
+    cerrado) y en una nueva (un solo post, dos fotos). No se repitió el clic.
+  · Al cerrar la pestaña de comprobación, la original dio "not in the same
+    group". Volver a pedir `tabs_context_mcp` la recupera con el mismo id.
+  · Todo lo de desmarcar, "Listo", comprobar la línea, escribir y `find` cabe
+    en UN batch si cada JS lanza error cuando algo no cuadra.

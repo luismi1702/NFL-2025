@@ -4,12 +4,65 @@ Este doc es la referencia de ESTILO que lee el redactor de borradores. Las
 reglas mandan en `CLAUDE.md` y en `borradores_prompt.md`; aquí se ve cómo
 suenan aplicadas.
 
+## Tono: primero la historia (desde el 30-nov-2026, definitivo)
+
+Luis lo probó en el hilo de la jornada 12 ("me gusta más así") y pidió
+cambiarlo todo. **Manda sobre los demás ejemplos de este documento**: los
+anteriores valen para el formato, no para la cantidad de cifras.
+
+Publicados el 30-nov-2026, tal cual:
+
+```
+Xavier Gipson fue la pesadilla de Indianapolis. Primero anotó con una carrera de 49 yardas.
+
+Y en el último cuarto, con los Giants por detrás, devolvió un punt 67 yardas hasta la end zone. Fue el touchdown de la victoria: 34-30.
+
+Partidazo.
+
+#NFL | #NYGiants | @ZonaGigantes
+```
+Un protagonista y dos jugadas. Las yardas se entienden solas.
+
+```
+Las Vegas ganó en Cleveland sin pisar la red zone en todo el partido.
+
+Michael Mayer anotó un touchdown desde 22 yardas y Matt Gay puso los otros diez puntos.
+
+16-13. A los Raiders no les hizo falta acercarse más.
+
+#NFL | #Raiders | @Raiders_esp
+```
+Una contradicción contada en palabras, sin EPA ni facetas.
+
+```
+Cincinnati no dejó correr a New Orleans: apenas una de cada cuatro carreras le salió bien.
+
+Los Saints también se atascaron en 3er y 4º down y acabaron con nueve puntos.
+
+Un 19-9 muy trabajado de la defensa de los Bengals.
+
+#NFL | #Bengals | @jungla_es @antoniomagon
+```
+"Una de cada cuatro" en vez de "26%". "Se atascaron" no lleva número, pero en
+la verificación está el que lo sostiene.
+
+El mismo partido, antes y después (Cincinnati):
+- Antes: "solo el 26% de sus carreras fueron exitosas, con -0,29 EPA por
+  intento. En 3er y 4º down, éxito en el 46% de las jugadas de los Bengals y
+  el 28% de los Saints."
+- Ahora: "apenas una de cada cuatro carreras le salió bien. Los Saints también
+  se atascaron en 3er y 4º down."
+
+Las piezas de datos (dato de la semana, Power Ranking, Contenders, bot, duelos
+y respuestas a podcasts) conservan sus números, pero explicados en cristiano y
+con uno como protagonista.
+
 ## Temporada (posts semanales) — lo que se publica hoy
 
 ### Estructura
 
 [gancho: historia, nombres propios, contexto del equipo]
-→ [el dato, como revelación, no como enunciado]
+→ [un dato principal, si hace falta, como revelación]
 → [cierre corto con opinión]
 → `#NFL | #Equipo | @cuenta1 @cuenta2`
 
@@ -79,7 +132,7 @@ Formato que usa en TODOS (manda sobre lo que diga un prompt):
   de la semana y los posts de partido ha dejado el PUNTO del borrador
   (`+1.06`). Cualquiera vale, pero el mismo en todo el post.
 - Cierre: `#NFL | #Equipo1 #Equipo2 |` y las menciones detras. En el hilo de previas, los DOS equipos y sus cuentas.
-- Tuits de ~200-250 caracteres: dos datos, una frase de cierre corta (`Mal cóctel para los Colts.`, `Trece puntos y medio de línea lo dicen todo.`, `Si alguien pasa de 20, gana.`).
+- Tuits de ~180-250 caracteres: una historia, un dato como mucho (desde el 30-nov-2026; antes, dos datos) y una frase de cierre corta (`Mal cóctel para los Colts.`, `Trece puntos y medio de línea lo dicen todo.`, `Si alguien pasa de 20, gana.`).
 
 TODO HILO abre con una pequeña presentacion (Luis, 27-sep-2026): que se
 cuenta y por que engancha, en dos o tres frases, sin tabla de numeros. Y

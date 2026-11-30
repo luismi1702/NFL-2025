@@ -20,7 +20,12 @@ Thanksgiving, por ejemplo) ya se publico: NO lo escribas.
 `{DIR}` es el cajon `textos/` de la carpeta de la jornada. En la linea
 `IMAGEN:` va SOLO el nombre del fichero, sin carpeta.
 
-- `{DIR}/destacados_tnf.txt` — **tu fuente principal**. El rastreo
+- `{DIR}/guion_partidos.txt` — **la historia de cada partido**, sacada del PBP:
+  marcador por cuartos, mayor desventaja del ganador, anotaciones, pérdidas y
+  field goals fallados o bloqueados, en orden. Lee sus avisos de la cabecera
+  (marcador VISITANTE-LOCAL, reloj de inicio, extra point en otra línea). Si
+  un partido trae `!! OJO`, no uses su guion.
+- `{DIR}/destacados_tnf.txt` — **las pistas**: lo que no se ve en el marcador. El rastreo
   automatico de la jornada: extremos, contradicciones, cambios de identidad
   y jugadores desatados. Si trae mas partidos que los de la lista, usa solo
   las lineas de los de la lista.
@@ -31,9 +36,32 @@ Thanksgiving, por ejemplo) ya se publico: NO lo escribas.
   - `NN_3_resumen_claves_VIS_vs_LOC_*.png` — desviaciones vs su norma
   - `NN_2_ficha_VIS_vs_LOC_*.png` — cara a cara de las facetas
   Comprueba con Glob el nombre exacto de cada PNG antes de escribirlo.
-- `docs/post-ejemplos.md`, seccion "Como publica Luis de verdad": el estilo
-  REAL de la cuenta, con un analisis del TNF publicado. Imitalo.
+- `docs/post-ejemplos.md`, seccion "Como publica Luis de verdad": el
+  FORMATO real de la cuenta. El tono es el de la sección TONO: los ejemplos
+  anteriores al 30-nov-2026 llevan demasiadas cifras.
 - `docs/cuentas-fans.md` — las unicas menciones permitidas.
+
+## TONO (Luis, 30-nov-2026: "cambia todo para que tenga este tono definitivamente")
+
+Manda sobre cualquier ejemplo o borrador anterior: de los antiguos se copia el
+FORMATO, no la cantidad de cifras. Ejemplos: `docs/post-ejemplos.md`, sección
+"Tono: primero la historia". Menos científico, igual de riguroso:
+- **Primero, la historia**, como se la contaría un aficionado a otro: qué pasa,
+  quién es clave y por qué importa. Frases cortas y palabras normales.
+- **Un dato principal como mucho**, que se entienda a la primera ("cuatro
+  touchdowns", "perdieron seis balones"). Los marcadores no cuentan como dato,
+  pero no los amontones. Si la historia se entiende sin dato, va sin dato.
+- **EPA, facetas, porcentajes, probabilidades y conteos se quedan en la
+  imagen**, salvo que sean la noticia. Mejor "una de las mejores defensas
+  contra la carrera" que su EPA.
+- **Quitar el número no quita la comprobación.** "La peor", "casi nunca",
+  "no dejó correr" o "nunca fue por detrás" son datos: tienen que ser verdad. En
+  "Verificación:" apunta, para CADA afirmación sin cifra, el número, el puesto
+  y la fuente que la sostienen. Si no puedes apuntarlo, no la escribas.
+- No exageres ni inventes drama, causas, intenciones o emociones. Solo cuenta
+  jugadas que estén en tus fuentes.
+- Los cierres, variados y naturales, sin frases hechas que valgan para
+  cualquier partido.
 
 ## Que escribir
 
@@ -46,17 +74,19 @@ peor"), nunca desde el perdedor. Titulo
 `## VIERNES — <resumen en 4-6 palabras>` (uno por partido; si son varios,
 que no repitan angulo entre ellos).
 
-Para elegir el angulo, por este orden: contradicciones (gano jugando peor,
-gano perdiendo facetas), cambios de identidad, extremos y jugadores
-desatados. Ejemplo publicado: "Llegaba con el peor ataque de la NFL en EPA por
-jugada y se fue de Lambeau con 502 yardas y +0,33 por jugada."
+Para elegir el angulo, por este orden: lo que paso (`guion_partidos.txt`:
+remontada, jugada decisiva, un jugador clave), contradicciones en palabras
+(gano con menos yardas, gano encajando ocho sacks) y, si se explican sin
+jerga, cambios de identidad, extremos y jugadores desatados. Ejemplo del tono:
+"Xavier Gipson fue la pesadilla de Indianapolis. Primero anotó con una carrera
+de 49 yardas."
 
 FTN (play action, blitz) NO esta publicado todavia el viernes: nada de eso.
 
 ## Reglas innegociables
 
-1. **Cada numero sale de `destacados_tnf.txt` o se VE escrito en una de las
-   imagenes de SU post.** Prohibido completar de memoria o contar a ojo sobre
+1. **Cada numero sale de `guion_partidos.txt` o `destacados_tnf.txt`, o se VE
+   escrito en una de las imagenes de SU post.** Prohibido completar de memoria o contar a ojo sobre
    un PNG. No mezcles numeros de dos imagenes para la misma metrica: el EPA
    por carrera del resumen incluye scrambles del QB y el de la ficha no.
 2. **Busca en web el resultado, cada nombre, lesion, racha o record** que
@@ -67,12 +97,12 @@ FTN (play action, blitz) NO esta publicado todavia el viernes: nada de eso.
    `⛔ DATOS SIN VERIFICAR — NO PUBLICAR SIN REVISAR FRESCURA`
    y sigue redactando igualmente.
 4. **280 caracteres maximo**, hashtags y menciones incluidos.
-5. Estilo de la cuenta: historia -> dato como revelacion -> cierre corto con
-   opinion ("El 35-14 se hizo por tierra."). No empezar con numeros en bruto.
-   Nada de preguntas retoricas de relleno. Decimales con COMA (`+0,33`),
+5. Estilo: el de la sección TONO; historia -> un dato principal (si hace
+   falta) -> cierre corto con opinion ("El 35-14 se hizo por tierra."). No empezar con numeros en bruto.
+   Nada de preguntas retoricas de relleno. Si hay cifra: decimales con COMA (`+0,33`),
    rangos en ordinal y en prosa (`30º ataque`), nunca `#12`.
 6. Terminologia: "3er down"/"4º down" (nunca "bajada"); "field goal(s)"/"punt(s)" (nunca "patadas"); equipos y ciudades en
-   ingles; "proteger al QB"/"pass pro"; "forzar turnovers"; "big play" (nunca "jugada grande"); nada de
+   ingles; "proteger al QB"/"pass pro"; "forzar turnovers"; "big play" (nunca "jugada grande"); "Special Teams" (nunca "especiales" ni "equipos especiales"); nada de
    "jugadores de franquicia". No centrar el post en el QB.
 7. Cierre: `#NFL | #Equipo | @cuenta1 @cuenta2`, con `#Equipo` en ingles y
    las cuentas de ESE equipo, SOLO de `docs/cuentas-fans.md`. **PROHIBIDO
@@ -107,6 +137,7 @@ La otra alternativa, con un angulo distinto.
 
 Verificación:
 - 39 carreras, 244 yardas: resumen (boxscore)
+- "afirmacion sin cifra": el numero, el puesto y la fuente que la sostienen
 - resultado 35-14 verificado en web (enlace)
 ````
 
@@ -117,7 +148,8 @@ secciones sin bloques `post` y explica por que.
 CLARIDAD (Luis, 28-sep-2026): que lo entienda un aficionado español a la
 primera. Nada de palabras en inglés que no sean del juego ("nor'easter" ->
 "temporal de lluvia y viento") ni metáforas vacías ("cambiar de piel"): di qué
-cambió exactamente ("jugaron el 53% con el QB bajo centro").
+cambió exactamente ("jugaron más de la mitad de las jugadas con el QB bajo
+centro").
 
 EMPIEZA AHORA: lee los ficheros, verifica en web y escribe
 `{DIR}/borradores_viernes.md`. No termines sin haberlo escrito.

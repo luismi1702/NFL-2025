@@ -30,9 +30,32 @@ ya estan hechos (Previas.py los acaba de lanzar). Automatizado el 15-oct-2026
   boletin va citada como "segun SumerSports". En la verificacion, apunta que
   usaste del boletin o por que no.
 - `docs/post-ejemplos.md` ("Como publica Luis de verdad") y
-  `salidas/*/w*/textos/borradores_jueves.md` de semanas anteriores: el estilo
-  real de la previa del TNF.
+  `salidas/*/w*/textos/borradores_jueves.md` de semanas anteriores: el FORMATO
+  de la previa del TNF. El tono es el de la sección TONO: los borradores
+  anteriores al 30-nov-2026 llevan demasiadas cifras.
 - `docs/cuentas-fans.md` — las unicas menciones permitidas.
+
+## TONO (Luis, 30-nov-2026: "cambia todo para que tenga este tono definitivamente")
+
+Manda sobre cualquier ejemplo o borrador anterior: de los antiguos se copia el
+FORMATO, no la cantidad de cifras. Ejemplos: `docs/post-ejemplos.md`, sección
+"Tono: primero la historia". Menos científico, igual de riguroso:
+- **Primero, la historia**, como se la contaría un aficionado a otro: qué pasa,
+  quién es clave y por qué importa. Frases cortas y palabras normales.
+- **Un dato principal como mucho**, que se entienda a la primera ("cuatro
+  touchdowns", "perdieron seis balones"). Los marcadores no cuentan como dato,
+  pero no los amontones. Si la historia se entiende sin dato, va sin dato.
+- **EPA, facetas, porcentajes, probabilidades y conteos se quedan en la
+  imagen**, salvo que sean la noticia. Mejor "una de las mejores defensas
+  contra la carrera" que su EPA.
+- **Quitar el número no quita la comprobación.** "La peor", "casi nunca",
+  "no dejó correr" o "nunca fue por detrás" son datos: tienen que ser verdad. En
+  "Verificación:" apunta, para CADA afirmación sin cifra, el número, el puesto
+  y la fuente que la sostienen. Si no puedes apuntarlo, no la escribas.
+- No exageres ni inventes drama, causas, intenciones o emociones. Solo cuenta
+  jugadas que estén en tus fuentes.
+- Los cierres, variados y naturales, sin frases hechas que valgan para
+  cualquier partido.
 
 ## La previa
 
@@ -43,7 +66,9 @@ coma decimal, ordinales, terminologia, no centrar en el QB, sin preguntas
 retoricas, 280 caracteres con hashtags y menciones, cierre
 `#NFL | #Visitante #Local | @cuenta_visitante @cuenta_local`) son las de
 `borradores_prompt_domingo.md`, secciones "Cada tuit" y "Cierre de cada
-tuit". Comprueba cada ranking contra el TXT: "2ª defensa" no es "la que
+tuit". Comprueba cada ranking contra el TXT, tambien
+los que van en palabras ("una de las mejores" = entre las 5 primeras; "una de
+las peores" = entre las 5 ultimas): "2ª defensa" no es "la que
 menos concede".
 
 ## Hechos de fuera del TXT

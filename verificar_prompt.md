@@ -60,6 +60,21 @@ está mal: por eso existe el punto 0.
    distintas, o un superlativo ("el mejor del año", "nadie", "récord") a un
    número, comprueba el superlativo CON ESA MISMA métrica sobre todas las
    semanas y todos los equipos/jugadores.
+   **Afirmaciones SIN cifra** (30-nov-2026: los posts llevan menos números y
+   más historia). Que no haya número NO rebaja la comprobación. "La peor",
+   "una de las mejores", "casi nunca", "no dejó correr", "nunca fue por
+   detrás", "a partir de ahí no volvieron a anotar" o "en su siguiente ataque"
+   se comprueban igual que una cifra, y en la línea `VERIFICADO:` se apunta el
+   número o el puesto que las sostiene. "El mejor" y "la peor" = 1º o 32º;
+   "una de las mejores" y "una de las peores" = entre los 5 primeros o los 5
+   últimos. Si no se sostiene, se matiza o la opción no pasa. Solo los cierres
+   y adjetivos que son pura opinión quedan fuera.
+   **La historia de un partido** (orden de las jugadas, marcadores, minutos,
+   quién anota): contra el PBP Y las jugadas de ESPN (API `summary`, campos
+   `scoringPlays` y `drives`). `guion_partidos.txt` sale de nuestro PBP: no es
+   prueba suficiente. El PBP marca el reloj al inicio de la jugada y ESPN al
+   final: unos segundos de diferencia no son un error. Causas e intenciones
+   que no salgan de una fuente ("salieron a correr", "se relajaron"): fuera.
 3. **Ataque/defensa**: cada atribución contra la clasificación real de la
    métrica (sacks permitidos = ATAQUE; OL es ataque). Pérdidas de balón de un
    equipo = sus INT lanzadas + fumbles QUE ÉL SUELTA y recupera el rival (un
@@ -83,7 +98,7 @@ está mal: por eso existe el punto 0.
    `❌ SIN VERIFICAR` con la jugada y su EPA. Las paradas por placaje no
    tienen dueño (son de los once): esas no bloquean.
 6. **Forma**: ≤280 caracteres (recuenta y corrige el "(N chars)"), reglas de
-   "Posts X" de `CLAUDE.md` (terminología, "3er down", equipos en inglés) y
+   "Posts X" de `CLAUDE.md` (terminología, "3er down", "Special Teams", equipos en inglés) y
    menciones SOLO de `docs/cuentas-fans.md`. El Power Ranking va SIN
    hashtags ni menciones (ni `#NFL`): si los trae, quítalos y anótalo.
    Las secciones "Respuesta a …" (podcasts) son respuestas al tuit del
@@ -100,7 +115,8 @@ está mal: por eso existe el punto 0.
   desbloquea la tarjeta en la cola: escríbela solo si lo has comprobado TODO.
 - Error con arreglo seguro (el número correcto lo has calculado tú, o basta
   con quitar o matizar la frase falsa): corrige el texto dentro del bloque
-  ```post sin cambiar su tono ni su estructura, recuenta los caracteres y
+  ```post sin cambiar su tono ni su estructura (no añadas cifras ni jerga para
+  justificar la frase: eso va en `VERIFICADO:`), recuenta los caracteres y
   pon en la línea `VERIFICADO:` un "CORREGIDO: antes → ahora, por qué".
 - Si una opción es falsa y no tiene arreglo seguro pero la otra pasa:
   borra la opción mala entera y dilo en la línea `VERIFICADO:`.

@@ -2,6 +2,35 @@
 
 ---
 
+## [2026-11-30] — Tono de los posts: primero la historia, menos cifras
+
+**Decisión:** los textos cuentan una historia con un dato principal como mucho.
+EPA, facetas, porcentajes y conteos se quedan en las imágenes salvo que sean la
+noticia. Dato de la semana, Power Ranking, Contenders, bot, duelos y respuestas
+a podcasts conservan sus números, explicados en cristiano. "Special Teams"
+sustituye a "especiales" y "equipos especiales".
+
+**Motivo:** Luis preguntó por qué no crecía la cuenta (41 seguidores, mediana de
+52 visualizaciones en 433 posts). Probó el tono en el hilo de la w12 ("me gusta
+más así") y pidió: "cambia todo para que tenga este tono definitivamente". Es
+una decisión de estilo: aún no hay datos que prueben que dé más alcance.
+
+**Qué NO cambia:** la verificación. Una afirmación sin cifra se comprueba igual
+y se apunta el número que la sostiene. "Una de las mejores/peores" = entre los
+5 primeros/últimos.
+
+**Guion:** el redactor automático solo tenía cifras e imágenes. `guion_partidos.py`
+le da la historia de cada partido desde el PBP (`textos/guion_partidos.txt`, en
+los batch de lunes, martes y viernes). Las anotaciones cuadraron con ESPN en
+43 de 43 partidos (w05, w11 y w12 de 2026, `lab/verificacion/guion_vs_espn.py`).
+Las pérdidas y los field goals fallados no entran en ese contraste: el
+verificador los cruza con ESPN cuando un post los cita.
+
+**Alcance:** los seis `borradores_prompt*.md`, `podcasts_prompt.md`,
+`verificar_prompt.md`, `semana_auto.py`, `CLAUDE.md` y `docs/post-ejemplos.md`.
+
+---
+
 ## [2026-10-27] — Un solo post por partido, también en primetime, y del ganador
 
 **Decisión:** TNF, SNF, MNF y cualquier partido marcado como grande llevan

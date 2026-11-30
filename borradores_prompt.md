@@ -13,8 +13,13 @@ del fichero, sin carpeta: `cola_posts.py` lo busca en todos los cajones.
 
 En `{DIR}/`:
 - `power_rankings.txt` y su PNG — los 32 ordenados
-- `mvps_semana.txt` — líderes EPA de la jornada: ataque, defensa, especiales
-  y rookie, con su top-3
+- `mvps_semana.txt` — líderes EPA de la jornada: ataque, defensa, Special
+  Teams (en el TXT puede salir en castellano) y rookie, con su top-3
+- `guion_partidos.txt` — **la historia de cada partido** (aquí, para el Monday Night), sacada del PBP:
+  marcador por cuartos, mayor desventaja del ganador, anotaciones, pérdidas y
+  field goals fallados o bloqueados, en orden. Lee sus avisos de la cabecera
+  (marcador VISITANTE-LOCAL, reloj de inicio, extra point en otra línea). Si
+  un partido trae `!! OJO`, no uses su guion.
 - `bot_balance.txt` — aciertos del bot en la jornada jugada
 - `bot_picks.txt` — pronósticos de la próxima jornada
 - `contenders.txt` y `../liga/contenders_{año}_w{NN}.png` — la fórmula del
@@ -36,10 +41,39 @@ En `{DIR}/`:
 
 Y para el estilo: la sección "Posts X" de `CLAUDE.md` y `docs/post-ejemplos.md`.
 
+## TONO (Luis, 30-nov-2026: "cambia todo para que tenga este tono definitivamente")
+
+Manda sobre cualquier ejemplo o borrador anterior: de los antiguos se copia el
+FORMATO, no la cantidad de cifras. Ejemplos: `docs/post-ejemplos.md`, sección
+"Tono: primero la historia". Menos científico, igual de riguroso:
+- **Primero, la historia**, como se la contaría un aficionado a otro: qué pasa,
+  quién es clave y por qué importa. Frases cortas y palabras normales.
+- **Un dato principal como mucho**, que se entienda a la primera ("cuatro
+  touchdowns", "perdieron seis balones"). Los marcadores no cuentan como dato,
+  pero no los amontones. Si la historia se entiende sin dato, va sin dato.
+- **EPA, facetas, porcentajes, probabilidades y conteos se quedan en la
+  imagen**, salvo que sean la noticia. Mejor "una de las mejores defensas
+  contra la carrera" que su EPA.
+- **Quitar el número no quita la comprobación.** "La peor", "casi nunca",
+  "no dejó correr" o "nunca fue por detrás" son datos: tienen que ser verdad. En
+  "Verificación:" apunta, para CADA afirmación sin cifra, el número, el puesto
+  y la fuente que la sostienen. Si no puedes apuntarlo, no la escribas.
+- No exageres ni inventes drama, causas, intenciones o emociones. Solo cuenta
+  jugadas que estén en tus fuentes.
+- Los cierres, variados y naturales, sin frases hechas que valgan para
+  cualquier partido.
+- **Hay piezas de DATOS**: el Power Ranking, los Contenders y el bot. Aquí el número es la gracia y NO
+  se quita. Se explica en cristiano, se elige el principal y solo se añaden los
+  que hagan falta para entenderlo.
+- **El Monday Night y los MVPs NO son piezas de datos**: se cuentan con
+  jugadas y momentos.
+
 ## Reglas innegociables
 
 1. **Cada número sale de los ficheros de arriba.** Si un número no está ahí,
-   no existe. Prohibido completar de memoria.
+   no existe. Prohibido completar de memoria. Única excepción: las
+   estadísticas de un MVP (yardas, TD, sacks, field goals...), que salen del
+   boxscore o la crónica en web, con su enlace en la verificación.
 2. **Busca en web cada nombre de jugador, resultado o hecho** que menciones
    (lesiones, traspasos, rachas): tu memoria está desactualizada. Anota qué
    verificaste y dónde en la nota de verificación.
@@ -49,18 +83,17 @@ Y para el estilo: la sección "Posts X" de `CLAUDE.md` y `docs/post-ejemplos.md`
    `⛔ DATOS SIN VERIFICAR — NO PUBLICAR SIN REVISAR FRESCURA`
    y sigue redactando igualmente.
 4. **280 caracteres máximo** por post. Indica la longitud real de cada uno.
-5. Estilo @CuartayDato: no empezar con números en bruto; historia → dato como
-   revelación → cierre; el cierre NO tiene por qué ser pregunta y están
+5. Estilo @CuartayDato: el de la sección TONO; no empezar con números en
+   bruto; historia → un dato principal (si hace falta) → cierre; el cierre NO tiene por qué ser pregunta y están
    prohibidas las preguntas retóricas de relleno; tono humano.
 6. Terminología: "3er down"/"4º down" (nunca "bajada"); "field goal(s)"/"punt(s)" (nunca "patadas"); equipos y ciudades en
    inglés (New England, no Nueva Inglaterra); "proteger al QB"/"pass pro"
-   (nunca "proteger al pasador"); "forzar turnovers" (nunca "robar balones"); "big play" (nunca "jugada grande");
+   (nunca "proteger al pasador"); "forzar turnovers" (nunca "robar balones"); "big play" (nunca "jugada grande"); "Special Teams" (nunca "especiales" ni "equipos especiales");
    nada de "jugadores de franquicia".
 7. No centrar el post en el QB salvo que el visual sea de QBs.
 8. **Gancho antes del dato.** Los posts que mejor rindieron abren con nombres
    propios y una historia ("Burrow, Chase, Higgins, Sewell no... ese era
-   otro"), no con la estructura ni con la metodologia. El dato llega despues,
-   como revelacion.
+   otro"), no con la estructura ni con la metodologia. Si hay dato, llega despues.
 9. **Cierre: hashtags y menciones**, en este orden y formato:
    `#NFL | #Equipo | @cuenta1 @cuenta2`
    - `#Equipo` es el nombre en INGLES y sin espacios: `#Bengals`, `#49ers`,
@@ -95,7 +128,7 @@ Y para el estilo: la sección "Posts X" de `CLAUDE.md` y `docs/post-ejemplos.md`
 11. **El EPA de `mvps_semana.txt` se reparte por jugada entera, no por
     merito.** Antes de escribir el post de un lider, mira en el PBP de que
     jugadas sale su total y comprueba que el texto se lo atribuye a quien
-    toca. Dos trampas conocidas en EQUIPOS ESPECIALES:
+    toca. Dos trampas conocidas en SPECIAL TEAMS:
     - al retornador se le acredita TODA la jugada, incluida la parte
       posterior a un fumble suyo que recupera un companero, y las penalties
       del equipo que patea;
@@ -131,9 +164,9 @@ IMAGEN: 16_1_resumen_ATL_vs_NO_2026_w04.png, 16_2_ficha_ATL_vs_NO_2026_w04.png
 
 **[A]** (224 chars)
 ```post
-Primer parrafo: la historia y el dato.
+Primer parrafo: la historia.
 
-Segundo parrafo: el contexto.
+Segundo parrafo: la jugada o el dato que la explica.
 
 Cierre corto con opinion.
 
@@ -148,7 +181,8 @@ La otra alternativa, con un angulo distinto.
 ```
 
 Verificación:
-- numero X sale de la ficha o del resumen
+- numero X sale de la ficha, del resumen o del guion
+- "afirmacion sin cifra": el numero, el puesto y la fuente que la sostienen
 - resultado TB 16-14 CAR verificado en web (ESPN, enlace)
 ````
 
@@ -160,7 +194,7 @@ Las secciones, con estos titulos exactos:
 - `## MIÉRCOLES — MVPs 1/5: abre el hilo`
 - `## MIÉRCOLES — MVPs 2/5: ataque`
 - `## MIÉRCOLES — MVPs 3/5: defensa`
-- `## MIÉRCOLES — MVPs 4/5: equipos especiales`
+- `## MIÉRCOLES — MVPs 4/5: Special Teams`
 - `## MIÉRCOLES — MVPs 5/5: rookie`
 - `## JUEVES — Bot: balance + picks`
 
@@ -200,7 +234,7 @@ Las secciones, con estos titulos exactos:
   ninguna`, y este texto COPIADO TAL CUAL como unica alternativa [A] (Luis eligio la B el 01-oct-2026) (no se reescriben: los
   numeros son el benchmark walk-forward 2022-2025 de la v7, docs/decisiones.md
   24-sep-2026; solo cambian si se reentrena y se repite el benchmark):
-  Cómo funciona: Manning Bot aprende de cada partido desde 2015 (EPA, Elo, quarterback, equipos especiales) y de lo que dicen las apuestas. /  / En 2022-2025 acertó el 69,2%. Las cuotas, el 68,2%. /  / Eso es empatar con la casa, que además se queda su comisión. Para apostar, no sirve.
+  Cómo funciona: Manning Bot aprende de cada partido desde 2015 (EPA, Elo, quarterback, Special Teams) y de lo que dicen las apuestas. /  / En 2022-2025 acertó el 69,2%. Las cuotas, el 68,2%. /  / Eso es empatar con la casa, que además se queda su comisión. Para apostar, no sirve.
   (cada " / " es un salto de linea; " /  / " es una linea en blanco)
 - El post del jueves lleva SIEMPRE la imagen de los picks (la hace
   `manning_picks.py` en el mismo batch): `IMAGEN: manning_picks_{año}_w{NN}.png`,
@@ -211,7 +245,7 @@ Las secciones, con estos titulos exactos:
   picks no salieron), solo los picks de la 4 presentados como estreno. El
   primer balance público es el de la semana 4, en el jueves siguiente.
 - Cada tuit de MVP (2/5 a 5/5) empieza con la linea `MVP Ataque: Nombre
-  Apellido` (o `MVP Defensa:`, `MVP Equipos especiales:`, `MVP Rookie:`) y una
+  Apellido` (o `MVP Defensa:`, `MVP Special Teams:`, `MVP Rookie:`) y una
   linea en blanco: asi los publica Luis, con una foto del jugador que pone el.
   Si el lider ya fue MVP de esa categoria la semana anterior (mira
   `../../w{W-1}/textos/mvps_semana.txt`), cuentalo como historia ("Segunda
@@ -219,8 +253,10 @@ Las secciones, con estos titulos exactos:
   alternativa (Luis, 30-sep-2026).
 - Los MVPs son un HILO de cinco tuits. El 1/5 abre (sin menciones, pieza de
   liga) y anuncia los cuatro nombres. Cada uno de los otros cuatro cuenta a
-  UN jugador, el lider de su categoria en `mvps_semana.txt`: que hizo (en
-  web) y su EPA, y lleva `#Equipo` y las cuentas de SU equipo. Si el rookie
+  UN jugador, el lider de su categoria en `mvps_semana.txt`: que hizo en
+  el partido (sus jugadas y momentos, verificados en web). El EPA sirve para
+  ELEGIR al MVP y se queda en la verificacion: no va en el texto salvo que sea
+  la noticia. El tuit lleva `#Equipo` y las cuentas de SU equipo. Si el rookie
   es el mismo jugador que ya sale en otra categoria, el 5/5 va con el
   segundo rookie y lo dices. El lider de ataque sera muchas veces un QB: en
   este hilo si se puede centrar en el (es la categoria). Una alternativa por
@@ -241,7 +277,8 @@ Las secciones, con estos titulos exactos:
     en lunes (la 18, por ejemplo), deja la seccion sin bloques `post` y dilo.
   - `IMAGEN:` lleva las dos, ficha y resumen, en el orden de la carpeta y
     separadas por coma: `NN_2_ficha_VIS_vs_LOC_*.png, NN_1_resumen_VIS_vs_LOC_*.png`. Cada numero
-    del texto tiene que VERSE en una de las dos. Nunca mezcles numeros de las
+    del texto tiene que VERSE en una de las dos o salir de `guion_partidos.txt`
+    (marcadores, yardas de una jugada, minuto). Nunca mezcles numeros de las
     dos para la misma metrica: el EPA por carrera del resumen INCLUYE los scrambles del QB y el
     de la ficha NO. El 15-sep-2026 esa diferencia coloco primero a Chicago en
     un grafico y a Kansas City en el otro.
@@ -255,6 +292,7 @@ Las secciones, con estos titulos exactos:
 CLARIDAD (Luis, 28-sep-2026): que lo entienda un aficionado español a la
 primera. Nada de palabras en inglés que no sean del juego ("nor'easter" ->
 "temporal de lluvia y viento") ni metáforas vacías ("cambiar de piel"): di qué
-cambió exactamente ("jugaron el 53% con el QB bajo centro").
+cambió exactamente ("jugaron más de la mitad de las jugadas con el QB bajo
+centro").
 
 EMPIEZA AHORA: lee los ficheros listados, haz las verificaciones y escribe `{DIR}/borradores_posts.md`. No termines sin haberlo escrito.

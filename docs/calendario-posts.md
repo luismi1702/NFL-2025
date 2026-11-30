@@ -37,7 +37,7 @@ maquina (ver "Nivel 2b"); Luis elige opcion y publica.
     previas/           16 PNG numerados por kickoff + previas_2026_w03.pdf
     partidos/          NN_1_resumen, NN_2_ficha y NN_3_resumen_claves de cada partido
     liga/              power rankings, dato de la semana, bajo centro, duelos
-    textos/            borradores, destacados, estado_datos, logs
+    textos/            borradores, destacados, guion_partidos, estado_datos, logs
   ```
 
   Lo reparte `pbp_loader.salida()` por el nombre del fichero, así que ningún

@@ -10,9 +10,9 @@ el charting de FTN de la jornada esté completo (decisión de Luis, 06-oct-2026)
 
 - `{DIR_DATO}/dato_semana.txt` — **tu fuente principal**. `DatoSemana.py` busca
   lo más raro de la jornada en 21 situaciones (equipo, pase, carrera, 3er down,
-  red zone, shotgun, bajo centro, sin huddle, play action, motion, pantallas,
+  red zone, shotgun, bajo centro, sin huddle, play action, motion, screens,
   backfield vacío, contra el blitz, contra caja de 8+ o de 6-, personal 11, 12,
-  13, 21 y 22, especiales) y compara cada una con la jornada y con TODOS los
+  13, 21 y 22, Special Teams) y compara cada una con la jornada y con TODOS los
   partidos de equipo desde 2016 (charting desde 2022, personal desde 2021).
   Trae los 8 candidatos más raros, cada uno con su titular, y el elegido para
   el PNG (la línea `Outlier ->`).
@@ -28,6 +28,31 @@ el charting de FTN de la jornada esté completo (decisión de Luis, 06-oct-2026)
 - `{DIR_DATO}/estado_datos.txt` — semáforo de fuentes.
 - Las reglas de estilo, menciones, terminología y verificación de
   `borradores_prompt.md` (léelo: reglas 1 a 12) y `docs/post-ejemplos.md`.
+
+## TONO (Luis, 30-nov-2026: "cambia todo para que tenga este tono definitivamente")
+
+Manda sobre cualquier ejemplo o borrador anterior: de los antiguos se copia el
+FORMATO, no la cantidad de cifras. Ejemplos: `docs/post-ejemplos.md`, sección
+"Tono: primero la historia". Menos científico, igual de riguroso:
+- **Primero, la historia**, como se la contaría un aficionado a otro: qué pasa,
+  quién es clave y por qué importa. Frases cortas y palabras normales.
+- **Un dato principal como mucho**, que se entienda a la primera ("cuatro
+  touchdowns", "perdieron seis balones"). Los marcadores no cuentan como dato,
+  pero no los amontones. Si la historia se entiende sin dato, va sin dato.
+- **EPA, facetas, porcentajes, probabilidades y conteos se quedan en la
+  imagen**, salvo que sean la noticia. Mejor "una de las mejores defensas
+  contra la carrera" que su EPA.
+- **Quitar el número no quita la comprobación.** "La peor", "casi nunca",
+  "no dejó correr" o "nunca fue por detrás" son datos: tienen que ser verdad. En
+  "Verificación:" apunta, para CADA afirmación sin cifra, el número, el puesto
+  y la fuente que la sostienen. Si no puedes apuntarlo, no la escribas.
+- No exageres ni inventes drama, causas, intenciones o emociones. Solo cuenta
+  jugadas que estén en tus fuentes.
+- Los cierres, variados y naturales, sin frases hechas que valgan para
+  cualquier partido.
+- **Esta es una pieza de DATOS**: el dato de la semana. Aquí el número es la gracia y NO
+  se quita. Se explica en cristiano, se elige el principal y solo se añaden los
+  que hagan falta para entenderlo.
 
 ## Qué escribir
 
@@ -74,7 +99,8 @@ Verificación:
 1. Empieza SIEMPRE con la línea `Dato de la semana📕`, una línea en blanco y la
    historia.
 2. **El número del texto y el de la imagen son el mismo**: EPA por jugada en
-   esa situación, con el número de jugadas si ayuda. Si el titular del PNG
+   esa situación, y UNA explicación sencilla de qué
+   significa. El número de jugadas, solo si hace falta para entenderlo. Si el titular del PNG
    cuenta la historia ("el 3º mejor partido desde 2021"), el texto no la
    contradice.
 3. Nada de z, percentiles internos ni nombres de columna en el texto. "El 3º

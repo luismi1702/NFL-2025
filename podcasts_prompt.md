@@ -33,6 +33,31 @@ nada: Luis lo responde a mano.
 4. Busca en la web (WebSearch) cada nombre, lesión, traspaso o resultado que
    vaya en el texto.
 
+## TONO (Luis, 30-nov-2026: "cambia todo para que tenga este tono definitivamente")
+
+Manda sobre cualquier ejemplo o borrador anterior: de los antiguos se copia el
+FORMATO, no la cantidad de cifras. Ejemplos: `docs/post-ejemplos.md`, sección
+"Tono: primero la historia". Menos científico, igual de riguroso:
+- **Primero, la historia**, como se la contaría un aficionado a otro: qué pasa,
+  quién es clave y por qué importa. Frases cortas y palabras normales.
+- **Un dato principal como mucho**, que se entienda a la primera ("cuatro
+  touchdowns", "perdieron seis balones"). Los marcadores no cuentan como dato,
+  pero no los amontones. Si la historia se entiende sin dato, va sin dato.
+- **EPA, facetas, porcentajes, probabilidades y conteos se quedan en la
+  imagen**, salvo que sean la noticia. Mejor "una de las mejores defensas
+  contra la carrera" que su EPA.
+- **Quitar el número no quita la comprobación.** "La peor", "casi nunca",
+  "no dejó correr" o "nunca fue por detrás" son datos: tienen que ser verdad. En
+  el comentario `<!-- -->` apunta, para CADA afirmación sin cifra, el número, el puesto
+  y la fuente que la sostienen. Si no puedes apuntarlo, no la escribas.
+- No exageres ni inventes drama, causas, intenciones o emociones. Solo cuenta
+  jugadas que estén en tus fuentes.
+- Los cierres, variados y naturales, sin frases hechas que valgan para
+  cualquier partido.
+- **Esta es una pieza de DATOS**: la respuesta aporta un dato que el programa no dio. Aquí el número es la gracia y NO
+  se quita. Se explica en cristiano, se elige el principal y solo se añaden los
+  que hagan falta para entenderlo.
+
 ## Cómo se escribe (reglas de Luis, 05-oct-2026)
 
 - Es una RESPUESTA al tuit en el que el programa publica el episodio: se
@@ -41,7 +66,7 @@ nada: Luis lo responde a mano.
 - SIN hashtags y SIN menciones. Ya saben quiénes son.
 - Siempre las DOS opciones redactadas, [A] y [B], ≤280 caracteres cada una.
 - Resto de reglas de "Posts X" de `CLAUDE.md`: no empezar con números en
-  bruto, "3er down", "big play", equipos y ciudades en inglés, nada de
+  bruto, "3er down", "big play", "Special Teams", equipos y ciudades en inglés, nada de
   preguntas retóricas de relleno.
 
 ## Qué escribir
