@@ -508,3 +508,18 @@ incorporado a los pasos de arriba no se repite.
   · Programar con un post en el compositor de /home: `find` da DOS file
     input (el del diálogo y el del cuadro de inicio); usar el que aparece
     junto a "Programar post" del diálogo (el primero).
+- 29-nov-2026, hilo de previas w12 (11 tuits, ~10 min): todo a la primera con
+  la receta del 01-nov; X heredó las menciones desde la 2ª respuesta, también
+  con tres cuentas ("Respondiendo a @CuartayDato @X y 2 más").
+  · Si la extensión dice "not connected", mirar si Chrome está abierto
+    (`Get-Process chrome`). Estaba cerrado: `Start-Process chrome`, esperar
+    8 s y volver a pedir `tabs_context_mcp`.
+  · Se probó a ahorrar el `navigate` respondiendo al tuit nuevo desde la
+    página de su padre. En el 4/10, el tuit nuevo no aparecía: esa página no
+    enseña las respuestas más profundas de la cadena. Sí había salido (se vio
+    abriendo el 3/10). Abrir SIEMPRE el tuit al que se responde, y leer ahí
+    el id de la respuesta.
+  · La línea "Respondiendo a" se abre con un clic 5 px por encima del centro
+    que devuelve el JS (marco de 1568).
+  · Para comprobar el hilo entero: abrir el ÚLTIMO tuit y, bajando desde
+    arriba, apuntar cada `tweetText` con su nº de `tweetPhoto`.

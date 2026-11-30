@@ -2,26 +2,23 @@
 
 ---
 
-## [2026-11-29] — Previas y resúmenes: EPA sin conversiones de dos puntos, pase = dropbacks y series bien asignadas
+## [2026-11-29] — Datos básicos con una sola definición, comprobada con ESPN, e hilo de previas de la w12
 
 **Qué se hizo:**
 - El batch del sábado no saltó (PC suspendido a las 20:45); la recuperación de las 11:49 dejó las previas de la w12 y el borrador verificado
-- `Previas.py` y `resumen_partido.py` se habían quedado fuera del arreglo del 18-nov: ahora quitan las conversiones de dos puntos y separan pase (dropbacks) y carrera (diseñadas). Las explosivas siguen por tipo de jugada
-- `Previas.py`: el equipo de cada serie sale de su primera jugada de scrimmage. Red zone: la visita de ATL tras un onside (KC @ ATL, w10) iba a KC. Claves por serie: 14 de 3.578 series cambian de equipo (13 fumbles en retornos de kickoff y ese onside)
-- Previas de la w12 regeneradas: cruce externo TODO CUADRA y 320 de 320 puestos de EPA, éxito y explosivas iguales a un recálculo aparte. Los 11 tuits no cambian; Monday [A], −0,13 → −0,09
-- `resumen_partido.py` probado con los 5 partidos jugados de la w12 (cruce OK). Los PNG de los partidos 01-05, ya jugados, se dejaron con el cálculo anterior
-- Causa: el 18-nov se buscó el texto `["pass", "run"]`; se escaparon los scripts que lo escriben de otra forma. Faltaban 22: los dos de arriba y otros 20, ya con el filtro (en `target_share`, `mapa_pases_por_zona`, `oline_presion` y `dline_presion_origen`, para no contar esas jugadas)
-- **Control nuevo:** `revisar_epa.py` lee el código (ast) y `cruce_externo.py` lo lanza y recalcula aparte los puestos de las previas; un ❌ bloquea el post en el verificador. Probado con el código anterior: señala 20 scripts, y encontró 3 que la revisión a mano no había visto
+- EPA: el arreglo del 18-nov buscó un texto y dejó fuera 22 scripts. `Previas.py` y `resumen_partido.py` ya quitan las conversiones de dos puntos y separan pase (dropbacks) y carrera (diseñadas); los otros 20 ya llevan el filtro
+- Definiciones únicas en `pbp_loader.py`: red zone, 3er/4º down, pérdidas, series, intentos y yardas. Corrigen convertidos por castigo, fumbles en retornos y dobles, spikes, intentional grounding, arrodilladas, laterales y series mal asignadas (onside del KC @ ATL). Red zone desde la 19 (`< 20`) en 18 scripts; scrambles como pase y empates bien contados donde fallaban
+- Controles: `revisar_epa.py` lee el código (solo conversiones de dos puntos; con el código anterior señala 20 scripts) y `auditoria_datos.py` compara con ESPN sin márgenes: 2026, 4.032 de 4.032; 2025, 6.527 de 6.528 (la otra es un error de ESPN, comprobado en clevelandbrowns.com). `cruce_externo.py` lanza los dos, y el verificador bloquea el post aunque el ❌ solo salga en la imagen (esa orden no se ha probado con un borrador real)
+- Contenders: usa `cargar_pbp` y está recalibrado (`lab/recalibrar_contenders_definiciones.py`): EPA defensivo −0,006, yardas por intento 6,90 y drives con puntos 31,1%; los 11 campeones cumplen las 12 marcas
+- Manning Bot (v8): cuenta partidos, no solo semanas, y está reentrenado: Brier 0,2121 → 0,2115 y acierto 69,5% → 68,9% (953 partidos, 2022-2025). Los picks publicados de la w12 no se tocan
+- Previas 06-16 de la w12 regeneradas: cruce TODO CUADRA y 320 de 320 puestos iguales a un recálculo aparte. Los 11 tuits no cambian; Monday [A], −0,13 → −0,09. Los PNG de previas 01-05 y los de sus partidos conservan el cálculo anterior
+- **Publicado el hilo de previas** (11 tuits, presentación [A], …5497), con dos imágenes por previa y sin menciones heredadas; notas de campo en la skill `/publicar`
 
-- **Revisión de los datos básicos (segunda parte):** red zone, 3er/4º down, pérdidas, series, intentos y yardas pasan a tener una sola definición en `pbp_loader.py`, y los scripts que las calculaban por su cuenta usan esa. `auditoria_datos.py` (nuevo) las compara con ESPN sin márgenes: 2026, 4.032 de 4.032; 2025, 6.527 de 6.528 (la otra es un error de ESPN, comprobado en clevelandbrowns.com)
-- Errores corregidos: 3er y 4º down sin los convertidos por castigo (Contenders, Manning Bot, informe); fumbles perdidos dados a quien tenía la posesión y dobles fumbles; intentos sin spikes ni intentional grounding; carreras sin arrodilladas y yardas sin laterales (el cruce toleraba ±25 yardas); red zone propia en radiografía, informe y cachés, y límite en la 20 en 18 scripts (es la 19); scrambles como carrera en `proe`, `game_script`, `tendencias_playcalling`, informe, radiografía, cachés, Contenders y bot; récord sin empates en la radiografía y empate como derrota en Contenders
-- Contenders y el bot podían quedarse con una jornada a medias: Contenders usa ya `cargar_pbp` y el bot cuenta partidos
-- Contenders recalibrado (`lab/recalibrar_contenders_definiciones.py`): EPA defensivo −0,006, yardas por intento 6,90 y drives con puntos 31,1%; los 11 campeones cumplen las 12 marcas
-- Manning Bot reentrenado (v8): Brier 0,2121 → 0,2115 y acierto 69,5% → 68,9% (953 partidos, 2022-2025). Los picks ya publicados de la w12 no se tocan
+**Archivos modificados:** `pbp_loader.py`, `auditoria_datos.py` y `revisar_epa.py` (nuevos), `cruce_externo.py`, `Previas.py`, `resumen_partido.py`, `contenders_tracker.py`, `Manning_bot.py` y su modelo, `informe_equipo.py`, `radiografia_equipo.py`, `generar_caches.py`, `proe.py`, `game_script.py`, `tendencias_playcalling.py` y otros scripts con el filtro de dos puntos o el límite de red zone (lista completa en los commits `fcdfe39` y `f5d514d`), `verificar_prompt.md`, `CLAUDE.md`, `docs/decisiones.md`, `docs/scripts-catalog.md`, la skill `/publicar` y `salidas/2026/w12/`
 
-**Archivos modificados:** `pbp_loader.py`, `auditoria_datos.py` (nuevo), `Previas.py`, `resumen_partido.py`, el resto de scripts citados, `revisar_epa.py` (nuevo), `cruce_externo.py`, `verificar_prompt.md`, `CLAUDE.md`, `salidas/2026/w12/` (previas 06-16, PDF, TXT, cruce, `borradores_domingo.md` y cola)
-
-**Pendiente:** publicar el hilo de previas. Sin control externo automático: EPA, éxito y explosivas (son de nflverse), datos de jugadores, FTN, PFR, NGS y tablas web
+**Pendiente:**
+- Lunes 30-nov: hilo de la jornada, con la Review leída (PC encendido para el batch); la previa del CAR @ TB va aparte, sobre las 20:00, tras elegir opción y revisar las bajas. La respuesta a El Capologist (28-nov) la pone Luis
+- Sin control externo automático: EPA, éxito y explosivas (son de nflverse), datos de jugadores, FTN, PFR, NGS y tablas web. `comparador_edges.py` solo tiene comprobada la sintaxis y los posts antiguos no se revisaron todos. La sesión de las tareas automáticas ya está renovada: caduca el 24-dic
 
 ---
 
