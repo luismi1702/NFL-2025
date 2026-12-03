@@ -542,13 +542,24 @@ def construir_radar(d, season, semana):
     try:
         pf, _ = cargar_pfr("def", season, semanal=True)
         pf = pf[(pf.week < semana) & (pf.game_type == "REG")]
+        # PFR semanal llega partido a partido y a medias (03-dic-2026: en la
+        # sem. 12 la defensa de GB contra LA traia 1 fila y CHI no estaba):
+        # solo cuentan las defensas-semana con la ficha entera (8+ jugadores),
+        # y el denominador (dropbacks/jugadas) se recorta a esas mismas
+        filas = pf.groupby(["team", "week"]).size()
+        ok_pfr = set(filas[filas >= 8].index)
+        pf = pf[[k in ok_pfr for k in zip(pf.team, pf.week)]]
+        dbs_p = dbs[[k in ok_pfr for k in zip(dbs.defteam, dbs.week)]]
+        p_p = p[[k in ok_pfr for k in zip(p.defteam, p.week)]]
+        if len(filas) > len(ok_pfr):
+            print(f"  PFR semanal: {len(filas) - len(ok_pfr)} defensas-semana incompletas, fuera de presion y placajes")
         tab["Presión por dropback"] = dict(
-            of=tabla_k(pf.groupby("opponent").def_pressures.sum(), dbs.groupby("posteam").size(), False, "dropbacks"),
-            df=tabla_k(pf.groupby("team").def_pressures.sum(), dbs.groupby("defteam").size(), True, "dropbacks"),
+            of=tabla_k(pf.groupby("opponent").def_pressures.sum(), dbs_p.groupby("posteam").size(), False, "dropbacks"),
+            df=tabla_k(pf.groupby("team").def_pressures.sum(), dbs_p.groupby("defteam").size(), True, "dropbacks"),
             fam="presion", base="all", elige=None)
         tab["Placajes fallados"] = dict(
-            of=tabla_k(pf.groupby("opponent").def_missed_tackles.sum(), p.groupby("posteam").size(), True, "jugadas"),
-            df=tabla_k(pf.groupby("team").def_missed_tackles.sum(), p.groupby("defteam").size(), False, "jugadas"),
+            of=tabla_k(pf.groupby("opponent").def_missed_tackles.sum(), p_p.groupby("posteam").size(), True, "jugadas"),
+            df=tabla_k(pf.groupby("team").def_missed_tackles.sum(), p_p.groupby("defteam").size(), False, "jugadas"),
             fam="placajes", base="all", elige=None)
         fuentes.add("PFR")
     except DatosNoDisponibles as e:

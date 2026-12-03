@@ -1360,3 +1360,8 @@ Plantillas: `lab/sf_sea_carrera.py` y `lab/sf_sea_cobertura.py` (exploración, s
 **Decisión:** red zone, 3er/4º down, pérdidas, series, intentos, carreras y yardas se calculan solo en `pbp_loader.py`. `auditoria_datos.py` las compara con ESPN en todos los partidos, sin márgenes, y `cruce_externo.py` la lanza con cada borrador. Una diferencia solo se da por revisada con una fuente oficial que nos dé la razón.
 **Motivo:** cada script tenía su versión; se corregía una y las demás seguían mal (Luis: "no quiero errores de ningún tipo en los datos"). El margen de ±25 yardas tapaba que faltaban las arrodilladas, y auditar también 2025 sacó fallos que 2026 no enseñaba (doble fumble, intentional grounding).
 **Alternativas descartadas:** arreglar script a script (es lo que falló el 18-nov); mantener márgenes o excepciones sin fuente; conservar el modelo antiguo del Manning Bot por acertar 0,6 puntos más (estaba entrenado con datos erróneos y su Brier es algo peor).
+
+## 2026-12-03 — El boletín de SumerSports se busca cada 30 minutos hasta que llega
+**Decisión:** la tarea "NFL2025 boletin SumerSports" repite cada 30 min durante 10 h: los lunes (Review) desde las 13:15 y los jueves (Preview) desde las 14:00. Cuando el `ideas_boletin_{tipo}.md` ya existe, `boletin()` sale sin lanzar `claude -p`.
+**Motivo:** el 03-dic la Preview llegó después de las 16:00, el último intento del jueves, y la previa del TNF tuvo que lanzarse a mano. Luis ya había pedido antes que se comprobara si el correo había llegado, no que se probara a horas fijas.
+**Alternativas descartadas:** añadir un disparo suelto a las 17:30-18:00 (vuelve a fallar si el correo llega más tarde); un cron dentro de la sesión de Claude (solo vive mientras la sesión está abierta).

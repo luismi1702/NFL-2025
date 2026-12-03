@@ -234,7 +234,7 @@ Las secciones, con estos titulos exactos:
   ninguna`, y este texto COPIADO TAL CUAL como unica alternativa [A] (Luis eligio la B el 01-oct-2026) (no se reescriben: los
   numeros son el benchmark walk-forward 2022-2025 de la v7, docs/decisiones.md
   24-sep-2026; solo cambian si se reentrena y se repite el benchmark):
-  Cómo funciona: Manning Bot aprende de cada partido desde 2015 (EPA, Elo, quarterback, Special Teams) y de lo que dicen las apuestas. /  / En 2022-2025 acertó el 69,2%. Las cuotas, el 68,2%. /  / Eso es empatar con la casa, que además se queda su comisión. Para apostar, no sirve.
+  Cómo funciona: Manning Bot aprende de cada partido desde 2015 (EPA, Elo, quarterback, Special Teams) y de lo que dicen las apuestas. /  / En 2022-2025 acertó el 69,1%. Las cuotas, el 68,2%. /  / Eso es empatar con la casa, que además se queda su comisión. Para apostar, no sirve.
   (cada " / " es un salto de linea; " /  / " es una linea en blanco)
 - El post del jueves lleva SIEMPRE la imagen de los picks (la hace
   `manning_picks.py` en el mismo batch): `IMAGEN: manning_picks_{año}_w{NN}.png`,

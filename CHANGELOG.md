@@ -2,6 +2,63 @@
 
 ---
 
+## [2026-12-03] — Jueves w13: bot, "Cómo funciona" y previa del TNF; duelo del sábado elegido
+
+**Qué se hizo:**
+- **Publicado el bot [A]** (13-3 en la w12 y picks de la w13, …1311) y, colgando de él, **"Cómo funciona"** (…9749) con la cifra de la v8: `--bench` repetido sin escribir en disco da 69,1% frente al 68,2% de las cuotas (953 partidos), igual que el 01-dic. El 68,9% del CHANGELOG del 29-nov no se reproduce. Corregido también el texto fijo de `borradores_prompt.md` (69,2% → 69,1%)
+- La Preview ("Sunday Setup") no estaba a las 15:00 ni a las 16:02; llegó poco después y `semana_auto.py --dia boletin` hizo previas, borrador y verificación. El verificador bloqueó la imagen de claves: la presión por dropback contaba la sem. 12 de PFR a medias (GB contra LA, 1 fila; CHI sin datos) con todos los dropbacks
+- **`Previas.py`**: presión y placajes fallados solo con las defensas-semana de PFR completas (8 o más jugadores), y el denominador recortado a esas mismas. LA sigue 1º en presión permitida (16,3%; ATL 16,8%), KC 28ª. Previas de la w13 regeneradas y re-verificadas (1/1)
+- **Publicada la previa del TNF KC @ LA [A]** con las dos imágenes (…6755)
+- **Duelo del sábado: JAX @ CHI** (decisión de Luis). Tres choques en `cruces_semana_2026_w13.txt`: play action de JAX (1º) contra CHI (7ª), screens de CHI (7º) contra JAX (1ª) y red zone de CHI (7º) contra JAX (5ª). Alternativa descartada: BUF @ NE; SF @ NYG, por ser el tercer duelo seguido de SF
+- La tarea de Windows del boletín solo mira los jueves a las 14:00 y 16:00: si la Preview llega más tarde, no hay reintento automático (hoy se cubrió con un cron de la sesión)
+
+**Archivos modificados:** `Previas.py`, `borradores_prompt.md`, `CHANGELOG.md` y, fuera de git, `salidas/2026/w12/textos/borradores_posts.md` y `salidas/2026/w13/` (previas, borrador del jueves, cola y `publicados.json`). Sin commit
+
+**Pendiente:**
+- Viernes 4-dic: post del ganador del TNF (batch de las 9:00). Preparar el duelo JAX @ CHI: `copiar_sharp_defensa.py`, `copiar_personal_web.py`, parte de lesiones del viernes y PNG en `lab/duelo_jax_chi/` (plantilla `lab/duelo_sea_sf/`)
+- **Tarea del boletín: que mire cada 30 min hasta que llegue el correo** (Luis: "ya te lo dije en su momento"). Lunes desde las 13:15 y jueves desde las 14:00, durante 10 h; `boletin()` sale sin gastar nada si ya existe `ideas_boletin_{tipo}.md`. El cambio de la tarea de Windows lo bloqueó el permiso automático: Luis tiene el comando para lanzarlo con `!`. Comprobar luego los disparadores
+- Commit de lo de hoy: sin confirmar por Luis
+- Sigue lo pendiente del 02-dic: el dato de Tampa Bay–Carolina, la pieza de Gibbs, las letras de los podcasts y por qué no arrancó el batch de las 8:00
+
+---
+
+## [2026-12-02] — Miércoles w12: Power Ranking, hilo de MVPs y correo de SumerSports sobre Gibbs
+
+**Qué se hizo:**
+- **Publicado el Power Ranking [B]**, la opción en la que suben PIT y NE (…7054)
+- **Publicado el hilo de MVPs** a las 17:00, con un aviso programado y el sí de Luis dado antes: la presentación es la [A], porque la B repetía la línea del practice squad del 4/5 (…8352). Después van Hubbard (…4574), Reaves (…9970), Gipson (…9360) y Moore (…2985). Del 3/5 al 5/5 se quitaron las menciones heredadas. Las fotos las elegí yo y están en `w12/liga/mvp_fotos/`
+- Leído el correo de SumerSports "Jahmyr Gibbs, Chasing Greatness": es un artículo de mitad de semana, ni la Preview ni la Review, así que no desbloquea nada. El ángulo posible es Gibbs persiguiendo las 2.509 yardas de scrimmage de Chris Johnson (2009); a Luis se le ofreció recalcularlo con nuestro PBP
+- Problemas del día: Chrome estaba cerrado (se abrió con `Start-Process chrome`) y un filtro de Python con "É" falló hasta usar `PYTHONIOENCODING=utf-8`
+
+**Archivos modificados:** `CHANGELOG.md` y, fuera de git, `salidas/2026/w12/` (`cola_posts.json`/`.html`, `publicados.json` y `liga/mvp_fotos/`). Sin commit
+
+**Pendiente:**
+- El dato de la semana 12 (el de Tampa Bay–Carolina: Bucky Irving a +0,55 de EPA por carrera y derrota 38-20) está listo, con las opciones A y B, pero sin publicar. Luis no ha decidido si sale otro día o no sale
+- La pieza de Gibbs a partir del correo de SumerSports depende de que Luis diga que sí. Los placajes fallados no salen del PBP: si se usan, se citan como de SumerSports
+- Jueves 3-dic: el bot y la previa del TNF, que espera a la Preview ("Sunday Setup")
+- Sigue lo pendiente del 01-dic: las letras de los podcasts, la cifra de la v8 del bot y por qué no arrancó el batch de las 8:00
+
+---
+
+## [2026-12-01] — Martes w12: Monday Night, Contenders y revisión a fondo de la respuesta a El Nickel
+
+**Qué se hizo:**
+- El batch del martes no arrancó a las 8:00 (causa sin mirar). La recuperación lo lanzó a las 11:58: 16 de 16 resúmenes y los textos del martes y del miércoles verificados
+- **Publicado el post del CAR @ TB [A]** (15:01, …1868), el primero del día y con dos imágenes. **Publicado Contenders [A]** (…4327): BUF, JAX y KC cumplen las 12 marcas, y CHI se cae por las yardas por jugada cedidas. El post cuenta que SF ya fallaba en la w11 con el 3er down corregido
+- Podcasts: el automático dejó en la cola las respuestas a 100 Yardas, El Nickel y El Capologist. **Corregida la [A] de El Nickel** (Smith-Njigba): el 53% es de las yardas "de recepción" del equipo; sobre las totales sería el 37,5%. El verificador lo dio por bueno y así se le pasó a Luis, que pidió revisarla antes de ponerla. El borrador y la cola ya están corregidos (267 caracteres)
+- Las cifras de esa respuesta se sostienen: 1.345 de 2.540 (52,95%) y 1.313 de 2.800 en 2025 (46,89%) coinciden en el PBP, las stats semanales y ESPN. El histórico desde 1999 sale de nflverse; con ESPN solo se cruzaron los 25 porcentajes más altos (en tres de 1999 faltan boxscores) y los seis equipos con un partido ausente del PBP (a KC y MIA 2000 también les falta un boxscore en ESPN)
+- Dos notas de campo nuevas en la skill `/publicar`: cómo encontrar el file input y cuánto tarda en salir el cuadro de texto
+
+**Archivos modificados:** la skill `/publicar`, `docs/podcasts_revisados.md` (tres filas del automático), `CHANGELOG.md` y, fuera de git, `salidas/2026/w12/` (borrador de El Nickel, cola y `publicados.json`) y `lab/verificacion/jsn_1201_*`. Sin commit
+
+**Pendiente:**
+- Miércoles 2-dic: Power Ranking y MVPs, ya redactados y verificados (faltan la opción, las fotos y el visto bueno de Luis). El dato de la semana espera a FTN: 5 de 16 partidos a las 17:08; suele completarse el miércoles hacia las 19:00. Por la tarde, comparar el hilo de la jornada w12 con los anteriores (sin aviso programado)
+- Respuestas a podcasts: las pone Luis y faltan por apuntar las letras que use. Las de 100 Yardas y El Capologist (01-dic) solo tienen la verificación automática. La de El Previologist (28-nov) también sigue sin apuntar, y ya va pasada de fecha
+- "Bot: cómo funciona" sigue bloqueada, sin comentárselo aún a Luis: falta que elija la cifra de la v8 (la prueba repetida da 69,1%, este CHANGELOG dice 68,9% y el 69,2% era de la v7). Después, actualizar `borradores_prompt.md`
+- Sin hacer: mirar por qué no arrancó el batch de las 8:00 y lo que quedó abierto el 30-nov ("especiales" en los PNG y otros scripts, las horas antiguas del dato en los docs y las ideas para crecer)
+
+---
+
 ## [2026-11-30] — Lunes w12: hilo de la jornada y Monday con el tono nuevo, que pasa a ser definitivo
 
 **Qué se hizo:**

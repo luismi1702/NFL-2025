@@ -532,3 +532,8 @@ incorporado a los pasos de arriba no se repite.
     group". Volver a pedir `tabs_context_mcp` la recupera con el mismo id.
   · Todo lo de desmarcar, "Listo", comprobar la línea, escribir y `find` cabe
     en UN batch si cada JS lanza error cuando algo no cuadra.
+- 01-dic-2026, Contenders w12 (post suelto, 1 PNG): a la primera.
+  · `find` "file input de imágenes del compositor" no dio el file input (busca
+    por palabras). Con `find` "file input" a secas salen dos: el del diálogo
+    es el primero (por JS, el que tiene `closest('[role=dialog]')`).
+  · A los 5 s de abrir `/compose/post` aún no había cuadro; a los 7 s, sí.
