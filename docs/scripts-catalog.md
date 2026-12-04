@@ -59,6 +59,9 @@
 | comparador_safeties.py | Radar de Safeties: 4 metricas de cobertura (invertidas) + placajes/PJ y jugadas de balon/PJ. Fuente pfr_advstats |
 | oline_presion.py | Tasa de presión permitida por línea ofensiva |
 | oline_presion_origen.py | Por dónde cede presión cada OL. Enter = heatmap 32 (presión FTN + origen: interior DT/NT, exterior DE/OLB, blitz LB/DB, vía atribución de sacks+QB hits). Sigla = diagrama de campo con flechas de origen y los titulares de cada puesto. Nota: la presión cedida POR liniero concreto (LT vs RT) no existe en datos públicos — es charting de pago (PFF Premium Stats / SIS / FTN StatsHub) |
+| run_gap_32.py | 32 abanicos (4x8): % de éxito de las carreras de RB por hueco, ordenados por éxito total, con la media de la liga como leyenda. Titular automático. Pieza de liga (04-dic-2026) |
+| ol_presion_32.py | 32 bolsillos: % de presión de PFR (el acumulado oficial si va por delante del semanal) y origen fuera/dentro/blitz por cada 100 dropbacks. Titular automático (04-dic-2026) |
+| ol_carrera_vs_pase.py | Cuadrantes de las 32 OL: éxito de los RB (X) frente a presión cedida (Y invertida), cortados en la media de la NFL (04-dic-2026) |
 | dline_presion_origen.py | Espejo defensivo: desde donde GENERA presion cada defensa. Enter = heatmap 32 (presiones por 100 dropbacks, total y por origen: las cuatro columnas suman la primera). Sigla = diagrama de campo con flechas convergiendo sobre el QB (grosor = % del reparto) y el mayor generador de cada origen en su puesto. Presiones reales de pfr_advstats (con hurries); clasificacion por depth_chart_position afinada con el peso (DE >=280 lb = interior) |
 | manning_picks.py | PNG de los picks de Manning Bot de una jornada (post del jueves): lee `w{N-1}/textos/bot_picks.txt`, ordena por kickoff con `previas_numeros` si existe; mascota de portada abajo. Va en el batch del martes. `--week N` = jornada de los picks |
 | cuarto_down.py | Conversiones en 4º down |

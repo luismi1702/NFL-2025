@@ -1365,3 +1365,10 @@ Plantillas: `lab/sf_sea_carrera.py` y `lab/sf_sea_cobertura.py` (exploración, s
 **Decisión:** la tarea "NFL2025 boletin SumerSports" repite cada 30 min durante 10 h: los lunes (Review) desde las 13:15 y los jueves (Preview) desde las 14:00. Cuando el `ideas_boletin_{tipo}.md` ya existe, `boletin()` sale sin lanzar `claude -p`.
 **Motivo:** el 03-dic la Preview llegó después de las 16:00, el último intento del jueves, y la previa del TNF tuvo que lanzarse a mano. Luis ya había pedido antes que se comprobara si el correo había llegado, no que se probara a horas fijas.
 **Alternativas descartadas:** añadir un disparo suelto a las 17:30-18:00 (vuelve a fallar si el correo llega más tarde); un cron dentro de la sesión de Claude (solo vive mientras la sesión está abierta).
+
+## 2026-12-04 — Presión de PFR: el acumulado oficial si va por delante del semanal
+**Decisión:** las piezas de presión de las 32 OL (`ol_presion_32.py`, `ol_carrera_vs_pase.py`) suman `times_pressured` de dos fuentes: el acumulado oficial (sin las filas 2TM/3TM/4TM) y el semanal. Se usa el que tenga más presiones. Los dropbacks del PBP se cortan en la última semana del semanal y se quitan las conversiones de dos.
+**Motivo:** el semanal traía la semana 12 a medias (17,9% de presión frente al 21-24% de las demás). Con él, PHI daba 23,9% en vez de 27,8% y bajaba puestos.
+**Alternativas descartadas:**
+- Cortar en la semana 11: pierde una semana entera que el acumulado sí trae.
+- Filtrar defensas-semana con 8 o más jugadores, como en `Previas.py`: sirve para un rival concreto, pero en un ranking de 32 deja muestras desiguales.

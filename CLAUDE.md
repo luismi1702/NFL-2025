@@ -91,7 +91,10 @@ df, SEASON = cargar_pbp(SEASON)   # cache local; solo REG; avisa si hay poca mue
   sin pocket time. OJO 14-oct-2026: nflverse ya publica el acumulado en
   temporada pero se queda PARADO (iba por la sem. 3 con el semanal en la 5;
   185 jugadores no cuadraban). cargar_pfr lo detecta y reconstruye, avisando
-  con "!! PFR ... se reconstruye"),
+  con "!! PFR ... se reconstruye". Y al revés (04-dic-2026): el SEMANAL puede
+  traer la última semana a medias (sem. 12: 17,9% de presión frente a 21-24%;
+  el acumulado iba por delante). Para rankings de 32, usar el que sume más
+  `times_pressured` (receta en `ol_presion_32.py`)),
   cargar_ngs (separacion, YAC sobre esperado, RYOE), cargar_snaps,
   cargar_lesiones, cargar_qbr (Total QBR de ESPN), cargar_stats_equipo,
   cargar_contratos (OverTheCap, para offseason)

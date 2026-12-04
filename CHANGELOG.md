@@ -2,6 +2,27 @@
 
 ---
 
+## [2026-12-04] — Viernes w13: hilo de las 32 líneas ofensivas
+
+**Qué se hizo:**
+- Tres PNG nuevos de líneas ofensivas, todos con titular automático:
+  - `run_gap_32.py`: 32 abanicos con el % de éxito de los RB por hueco, semanas 1-13.
+  - `ol_presion_32.py`: % de presión de PFR y por dónde llega (fuera, dentro o blitz), semanas 1-12.
+  - `ol_carrera_vs_pase.py`: cuadrantes de carrera frente a protección del pase, con las medias de la liga como cortes.
+- **Fallo en el PFR semanal:** trae la semana 12 a medias (17,9% de presión, frente al 21-24% de las demás semanas). `ol_presion_32` usa el acumulado oficial cuando va por delante del semanal (2.963 frente a 2.915 presiones). Se quitan además las conversiones de dos del denominador.
+- Verificación aparte en `lab/verificacion/ver_ol_w13.py`, con los récords de cada cuadrante (66-33 frente a 40-61). El contexto de PHI se comprobó en la web: retirada de Lane Johnson y traspaso de Jurgens.
+- **Publicado el hilo OL (1A 2B 3A 4A 5B, …9600 a …1870).** Sin menciones heredadas; la cola del viernes queda a 0.
+- También se refrescaron los `sharp_*_w12` de `datos_web/` y se publicó el post del TNF (opción B).
+
+**Archivos modificados:** `run_gap_32.py`, `ol_presion_32.py` y `ol_carrera_vs_pase.py` (nuevos), `datos_web/sharp_*_2026_w12.csv`, `docs/scripts-catalog.md`, `CHANGELOG.md`. Fuera de git: `lab/verificacion/ver_ol_w13.py`, `salidas/2026/w13/` (PNG, `borradores_ol.md`, cola y `publicados.json`). Sin commit.
+
+**Pendiente:**
+- **Duelo del sábado JAX @ CHI, sin empezar:** Sharp, personal, parte de lesiones del viernes, PNG en `lab/duelo_jax_chi/` y `borradores_sabado.md` verificado.
+- Otros scripts que suman el PFR semanal (`qb_presion_sufrida` y similares) cuentan corta la semana 12: revisar antes de usarlos.
+- Commit de hoy y de ayer: sin confirmar por Luis.
+
+---
+
 ## [2026-12-03] — Jueves w13: bot, "Cómo funciona" y previa del TNF; duelo del sábado elegido
 
 **Qué se hizo:**
