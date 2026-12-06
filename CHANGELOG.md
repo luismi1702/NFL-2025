@@ -2,6 +2,51 @@
 
 ---
 
+## [2026-12-06] — Domingo w13: hilo de previas publicado
+
+**Qué se hizo:**
+- **Hilo de previas de la w13 publicado entero**: la presentación [A] con 🧵 y 12 previas con 2 PNG cada una (…9211977662865 a …1936140304662). Todo salió a la primera en unos 20 minutos, con las menciones heredadas quitadas en todas las respuestas desde la 2ª. Las 13 secciones del domingo quedan apuntadas en la cola.
+- **Skill `/publicar`:** nota de campo nueva:
+  - la línea "En respuesta a" sale siempre en x=841;
+  - una presentación de 279 caracteres X la cuenta como 280, con el contador en rojo, y aun así sale. El límite es 280 incluido.
+- **Respuesta a @sergioo07** ("¿over de 40 pts?", sobre el 7/11 del duelo JAX @ CHI): se calculó el total de puntos de las semanas 1-12 con nflverse.
+  - JAX: 46,5 por partido, 8 de 11 partidos por encima de 40.
+  - CHI: 48,5 por partido, 6 de 11.
+  - Línea del partido: 42,5.
+
+  Se redactaron [A]/[B] sin recomendar apuestas; recomendada la A.
+
+**Archivos modificados:** `.claude/skills/publicar/SKILL.md`, `CHANGELOG.md`. Fuera de git: la cola y `publicados.json` de `salidas/2026/w13/`. Sin commit.
+
+**Pendiente:**
+- La respuesta a @sergioo07: falta que Luis elija A o B. Mejor antes del kickoff (19:00 de Madrid).
+- Respuestas a podcasts del jueves y el viernes (El Nickel, 100 Yardas, El Capologist): manuales, sin publicar. Recomendé descartarlas.
+- Lunes 07-dic: hilo de la jornada y, aparte, sobre las 20:00, la previa del MNF DAL @ SEA.
+- Commit del 03 al 06-dic: sin confirmar por Luis.
+
+---
+
+## [2026-12-05] — Sábado w13: duelo JAX @ CHI publicado
+
+**Qué se hizo:**
+- **Duelo JAX @ CHI preparado de cero**, con la profundidad del SEA @ SF:
+  - Exploración en `lab/duelo_jax_chi/`: `explora.py` y `explora2.py`, con FTN completo (11/11 partidos de cada equipo), Sharp w12 y personal de SumerSports w13.
+  - Cuatro PNG: cómo defiende CHI, bajas de JAX, cómo defiende JAX y el play action de CHI.
+- **Bajas:** Washington y Tuten no van como bajas nuevas porque ya faltaron en la w12; las nuevas son Strange, Little y Milum. El problema de CHI con los pases profundos se comprobó y no se debe a un solo partido: sigue siendo 30º sin el de GB.
+- **Verificador:** corrigió la presentación [B] (Washington y Tuten) y el 3/11 ("la 2ª que más sacks hace por pase"). Se recortaron 4 tuits que pasaban de 280.
+- **Publicado el hilo entero** (presentación [A], 11 tuits, …5198094573880 a …7157241622666). Todo salió a la primera, con las menciones heredadas quitadas en el 4, 7, 9 y 10.
+- **Skill `/publicar`:** nota de campo con la receta de desmarcar las menciones heredadas cuando solo hay una cuenta, y la recarga del perfil.
+- Se le pasaron a Luis las respuestas a podcasts verificadas: 100 Yardas y El Capologist (04-dic) y El Nickel (03-dic).
+
+**Archivos modificados:** `.claude/skills/publicar/SKILL.md`, `datos_web/sharp_*_2026_w12.csv` y `sumersports_personal_*_2026_w13.csv`, `CHANGELOG.md`. Fuera de git: `lab/duelo_jax_chi/` y `salidas/2026/w13/` (4 PNG, `borradores_sabado.md`, cola y `publicados.json`). Sin commit.
+
+**Pendiente:**
+- Respuestas a podcasts (manuales, las pone Luis): 100 Yardas (falta el enlace del tuit del episodio), El Capologist y El Nickel si no salió el jueves.
+- Domingo: hilo de previas del batch de las 23:00.
+- Commit del 03 al 05-dic: sin confirmar por Luis.
+
+---
+
 ## [2026-12-04] — Viernes w13: hilo de las 32 líneas ofensivas
 
 **Qué se hizo:**

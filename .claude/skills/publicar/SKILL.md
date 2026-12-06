@@ -537,3 +537,19 @@ incorporado a los pasos de arriba no se repite.
     por palabras). Con `find` "file input" a secas salen dos: el del diálogo
     es el primero (por JS, el que tiene `closest('[role=dialog]')`).
   · A los 5 s de abrir `/compose/post` aún no había cuadro; a los 7 s, sí.
+- 05-dic-2026, duelo JAX @ CHI (11 tuits, 4 PNG, ~12 min): todo a la primera.
+  X heredó la mención solo en la respuesta a un tuit CON @ (4, 7, 9 y 10),
+  como el 21-nov. Desmarcar, "Listo" (buscado por texto, `.click()` de JS
+  vale), comprobar la línea y enfocar el cuadro cupo en UN solo JS que lanza
+  error si algo no cuadra; la línea "Respondiendo a" se abrió con clic real en
+  (846, 246), marco de 1568.
+  · Con una sola cuenta heredada, la casilla de esa cuenta no está dentro de
+    `UserCell` y la toma el JS como "general": da igual, se desmarca igual.
+  · Al publicar el 1/11, el perfil mostró al principio los posts del día
+    anterior: recargar a los 4-5 s y ya sale.
+- 06-dic-2026, hilo de previas w13 (13 tuits, 2 PNG cada previa, ~20 min):
+  todo a la primera con la receta del 01-nov; X heredó las menciones en TODAS
+  las respuestas desde la 2ª (todas las previas llevan @). La línea "En
+  respuesta a" salió siempre en x=841 (y 261-292 según el padre), marco de 1568.
+  · La presentación con 🧵 tenía 279 en la cola: X la contó 280 (círculo en 0,
+    rojo) y el botón siguió activo; salió bien. El límite es 280 incluido.
