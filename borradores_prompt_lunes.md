@@ -63,6 +63,31 @@ FORMATO, no la cantidad de cifras. Ejemplos: `docs/post-ejemplos.md`, sección
   jugadas que estén en tus fuentes.
 - Los cierres, variados y naturales, sin frases hechas que valgan para
   cualquier partido.
+- **Nada de muletillas repetidas en el hilo** (Luis, 07-dic-2026: "nunca fue
+  por detrás" salió en seis posts del mismo hilo; "falta de imaginación"). Los
+  posts se leen seguidos: una misma frase o idea ("nunca fue por detrás", "sin
+  ir por detrás", "siempre por delante", "de defensa", "remontada"...) sale UNA
+  vez, DOS como mucho en todo el hilo, y separadas. Antes de entregar, relee
+  todas las opciones juntas, [A] y [B], y cambia las que se repitan: cuenta la
+  historia de otra manera o con otro detalle del partido.
+
+## Sin rastro de IA (Luis, 09-dic-2026, a partir del artículo de Addy Osmani "Good writing")
+
+Antes de entregar, repasa cada opción buscando estas marcas de texto hecho por IA:
+- **La prueba del copia-pega:** si la frase se podría pegar en el post de otra
+  cuenta sobre el mismo partido, sobra. Cámbiala por algo que solo sale de
+  nuestros datos o de una jugada concreta de las fuentes.
+- **Fuera los patrones de IA:** "no es X, es Y"; listas de tres por inercia
+  ("rápido, físico y letal"); palabras que solo dicen que algo importa
+  ("clave", "crucial", "brutal", "histórico") en vez de decir qué pasó;
+  metáforas rebuscadas.
+- **Dos frases sueltas seguidas** ("Su defensa es top-5. Perdió en casa."):
+  mete entre ellas "porque", "aunque" o "así que". Si ninguna encaja sin
+  inventarte la relación, no hay argumento: reescríbelo o quita una.
+- **Una idea por post, y que se pueda discutir.** Mejor una opinión con su
+  dato detrás que un resumen neutro de todo lo que pasó.
+- Léelo como si lo dijeras en voz alta a otro aficionado: si no lo dirías
+  así, cámbialo.
 
 ## Como elegir la historia de cada partido
 

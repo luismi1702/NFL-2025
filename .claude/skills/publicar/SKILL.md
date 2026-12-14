@@ -77,7 +77,10 @@ orden en que se suben), `posts` (`letra`, `texto`, `caracteres`), `publicado`
   todos los posts de partido (los que llevan `NN_1_resumen` y `NN_2_ficha`).
   La "Previa del Monday Night" va suelta y NUNCA en la misma tanda que los
   posts del domingo (Luis, 09-nov-2026): primero el hilo de la jornada y la
-  previa del MNF, por la tarde, sobre las 20:00. Si se pregunta "qué toca hoy"
+  previa del MNF, por la tarde, sobre las 20:00. **ORDEN FIJO (07-dic-2026):
+  primero SIEMPRE los posts de partido, después la previa.** Si el hilo se
+  retrasa (batch caído, verificador en marcha), la previa ESPERA aunque esté
+  lista y se haga tarde; solo se invierte si Luis lo dice. Si se pregunta "qué toca hoy"
   el lunes, se ofrece solo el hilo y se recuerda la previa para las 20:00.
 - **Domingo:** "Hilo de previas 0/N" abre y cuelgan las previas en orden.
 - Dato de la semana, Power Rankings, bot y previas sueltas: posts independientes.
@@ -553,3 +556,102 @@ incorporado a los pasos de arriba no se repite.
   respuesta a" salió siempre en x=841 (y 261-292 según el padre), marco de 1568.
   · La presentación con 🧵 tenía 279 en la cola: X la contó 280 (círculo en 0,
     rojo) y el botón siguió activo; salió bien. El límite es 280 incluido.
+- 07-dic-2026, hilo de la jornada w13 (presentación + 12, ~15 min) y previa
+  del MNF programada 15 min después del último tuit (21:37): todo salió, pero
+  con dos fallos míos. (1) Publiqué la previa ANTES del hilo sin que Luis la
+  pidiera; la borró él y se reprogramó. Orden fijo en el paso 2. (2) Copié mal
+  DOS ids (Green Bay y Pittsburgh) al leerlos troceados dígito a dígito con
+  guiones. Leerlos en grupos de 3 (`id.match(/.{1,3}/g).join(' ')`) y, antes
+  de apuntarlos, abrir la URL: si sale "Esta página no existe", el id está mal.
+  · Programar: los selects ya son de 24 h (hora '21', minuto '37'); la frase
+    sale en 12 h ("9:37 p. m."). Tras "Confirmar", la línea en blanco para
+    cerrar el desplegable quedó en (986, 322).
+- 09-dic-2026, hilo de MVPs w13 (5 tuits, ~5 min de publicación): todo a la
+  primera con la receta del 01-nov; X heredó la mención en las respuestas 3, 4
+  y 5 (línea en x=846, y 260-309). El Chrome estaba en @LaMinaPodcast con X en
+  INGLÉS; tras cambiar a @CuartayDato volvió al castellano. Si la interfaz sale
+  en inglés, mirar la cuenta antes que nada.
+  · Fotos más rápidas: las galerías oficiales del partido (`chargers.com/photos/
+    2026-game-action-photos-week-NN-<rival>`, el artículo "Players of the Game"
+    de clevelandbrowns.com) se leen con curl y traen el nombre y el dorsal en
+    el `alt`. La imagen entera es `static.clubs.nfl.com/image/upload/<club>/<id>.jpg`
+    (SIN `t_lazy`, que da una miniatura borrosa en gris).
+- 10-dic-2026, bot w14 (post + respuesta, ~5 min): todo salió, pero X CAMBIÓ
+  EL COMPOSITOR. Ya no hay `data-testid` (ni `tweetTextarea_0`, `tweetText`,
+  `reply`, `tweetButton`, `attachments` ni `SideNav_AccountSwitcher_Button`).
+  Lo que funcionó:
+  · El cuadro es un `textarea` normal: `[role=dialog] textarea`, `.focus()`,
+    `type`, y se lee con `.value` (ya no hace falta cambiar `\n\n\n`).
+    Para rehacerlo: focus + `ctrl+a` + `Delete` + `type`.
+  · Imagen cargada = un `img` con `src` `blob:` dentro del diálogo.
+  · Botones por texto: "Post" (post nuevo) y "Responder".
+  · Abrir la respuesta: botón del `article` con `aria-label` que acaba en
+    "Respuestas. Responder" (hay otro "Responder" del cuadro en línea).
+  · El id del post, del primer `a[href]` que acabe en `/status/<número>`
+    dentro de cada `article` (el `time` ya no está dentro del enlace).
+  · La cuenta, por el texto "@CuartayDato" de abajo a la izquierda (captura).
+  · Al entrar en x.com/home saltó un anuncio de Premium a pantalla completa
+    (`/i/premium_sign_up`): se cierra con la X de arriba a la derecha.
+  · La respuesta a un post sin @ salió "En respuesta a @CuartayDato" (no
+    "Respondiendo a"): aceptar las dos fórmulas, siempre con SOLO @CuartayDato.
+- 11-dic-2026, TNF w14 + hilo de Purdy (9 tuits, ~10 min): todo salió. La
+  presentación CITABA un tuit ajeno (Álvaro Fraile): en su tuit, clic en el
+  botón de repost (aria-label "... reposts. Repost") → "Cita"; abre
+  `/compose/post?quote_tweet_id=<id>` con el textarea vacío y la cita debajo.
+  Admite imagen (file input del diálogo). Exigir en la comprobación JS que el
+  diálogo contenga el texto del tuit citado.
+  · La 1ª respuesta heredó las dos @ de la presentación (no la del citado):
+    clic real en la línea (840, 445), casilla general por JS, "Listo" por
+    texto; quedó "En respuesta a @CuartayDato". Tras tuits sin @, nada que
+    desmarcar.
+  · Sin imagen, el desplegable de menciones TAPA el texto: se cerró con un
+    clic en el hueco entre los hashtags y la barra de iconos (700, 433).
+  · Volví a copiar mal un id troceado (6/9): lo destapó el 404 al abrirlo
+    para responder. Abrir SIEMPRE la URL antes de apuntarla o responder.
+- 12-dic-2026, duelo KC @ CIN (11 tuits, 5 PNG, ~10 min, programado por Luis
+  a las 18:00): todo salió a la primera. La mención se heredó solo tras los
+  tuits con @ (4, 8 y 10). El diálogo "Respondiendo a" ya NO cambia la URL
+  (no sale `recipients` en `location.pathname`): no exigirlo. Se abrió con
+  clic real en la línea (760, 307-322), casilla de la cuenta en (995, 408) y
+  "Listo" en (778, 462), marco de 1568; luego JS que exige la línea exacta.
+  Con imagen, el desplegable de @ se cerró con un clic en el hueco entre los
+  hashtags y la imagen (850, 456-471); con #hashtag al final, el desplegable
+  sale DEBAJO y se cierra en la línea en blanco de encima (980, 441).
+- 13-dic-2026, hilo de previas w14 (14 tuits, ~25 min): todo salió a la primera.
+  X heredó las menciones en todas las respuestas desde la 2ª.
+  · Desplegable de menciones con 2 imágenes: se abre ENCIMA del texto y lo
+    tapa. Un clic a la derecha de la última línea no lo cierra. Lo que
+    funcionó en los 13: un clic en el margen izquierdo del diálogo, bajo el
+    avatar (572, 560, en un marco de 1568).
+  · El ciclo más corto: comprobar y publicar por JS → navegar al tuit al que
+    se acaba de responder → en su página ya sale la respuesta nueva: abrir su
+    "Responder" en el mismo JS. Así la URL del compositor (`?in_reply_to=<id>`)
+    da el id de la respuesta nueva sin tener que leerlo troceado. Desde la
+    página del abuelo NO se ve (queda más abajo en la cadena).
+  · La línea "Respondiendo a" salió en x=840 e y=289-321 (según el padre),
+    con el clic 5 px por encima del centro que devuelve el JS.
+- 14-dic-2026, hilo de la jornada w14 (presentación + 13, ~13 min) con el
+  compositor NUEVO (sin `data-testid`): todo salió. Receta que funcionó, UN
+  solo batch por tuit desde el 2º:
+  · File input: `find` confunde el del diálogo con el del cuadro de detrás (en
+    el 1/13 las imágenes cayeron detrás). Antes de buscarlo, por JS:
+    `document.querySelector('[role=dialog] input[type=file]').setAttribute('aria-label','SUBIDA DIALOGO')`
+    y luego `find` "SUBIDA DIALOGO".
+  · Desplegable de menciones o hashtags: `textarea.focus()` por JS (tras
+    `file_upload` se pierde el foco) y tecla `ctrl+Home`. Se cierra siempre,
+    salga encima o debajo; ya no hay que buscar la línea en blanco.
+  · Menciones heredadas: la línea "En respuesta a…" ya es un `button` y se abre
+    con `.click()` de JS. Desmarcar los `input[type=checkbox]` no deshabilitados,
+    "Listo" por texto y exigir "En respuesta a @CuartayDato" exacto. Tras un
+    tuit sin @ (Colts) no hay nada que desmarcar.
+  · Imágenes: los botones `aria-label="Eliminar <fichero>.png"` del diálogo dan
+    nombre y orden de lo subido: exigir `NN_1_` y `NN_2_`.
+  · Texto: comparar una huella (hash) calculada antes en Python con la del
+    `textarea.value`, en la misma llamada que publica.
+  · El perfil tardó unos 15 s en enseñar la presentación: recargar.
+  · Programar con el compositor nuevo (previa del MNF, 19:00): botón
+    `aria-label="Programar post"` por JS; sale un calendario con lista de horas
+    cada 15 min (sin `select`) y un `input` con la hora. Elegir la hora con clic,
+    "Programación" (solo la fija), comprobar "Se enviará el lun, 14 dic 2026 a
+    las 19:00" y pulsar el otro "Programación", el del compositor (ese sí
+    programa). Comprobar en `x.com/compose/post/unsent/scheduled`.

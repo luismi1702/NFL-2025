@@ -1372,3 +1372,13 @@ Plantillas: `lab/sf_sea_carrera.py` y `lab/sf_sea_cobertura.py` (exploración, s
 **Alternativas descartadas:**
 - Cortar en la semana 11: pierde una semana entera que el acumulado sí trae.
 - Filtrar defensas-semana con 8 o más jugadores, como en `Previas.py`: sirve para un rival concreto, pero en un ranking de 32 deja muestras desiguales.
+
+## 2026-12-07 — Primero los posts de partido, después la previa
+**Decisión:** el día después de una jornada se publican siempre primero los posts de los partidos jugados (el hilo) y después la previa (MNF u otra), separados por unos 15 minutos o programada. Si el hilo se retrasa, la previa espera. Solo se invierte si Luis lo dice.
+**Motivo:** el 07-dic se publicó la previa del MNF antes del hilo, porque estaba lista y el hilo esperaba al verificador. Luis la borró: "se publican siempre primero los post y luego las previas".
+**Alternativas descartadas:** publicar lo que esté listo antes (rompe el orden de lectura del perfil); la previa a las 20:00 fijas pase lo que pase.
+
+## 2026-12-09 — Jugadores agrupados por id, nunca por nombre
+**Decisión:** los rankings de jugadores (QBs con 200+ dropbacks, etc.) se agrupan por `id` del PBP; el `name` solo sirve de etiqueta.
+**Motivo:** en el hilo de Purdy, `groupby("name")` juntó a dos "J.Daniels" (WAS y TB, ids distintos). Con eso, Purdy pasaba del 11º al 10º con play action y Daniels salía mal en el gráfico del blitz. Lo cazó el verificador.
+**Alternativas descartadas:** agrupar por `name` + `posteam` (falla con los traspasos a mitad de temporada); filtrar por `passer_player_name` (mismo problema de nombres repetidos).

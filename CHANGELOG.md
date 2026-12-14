@@ -2,6 +2,138 @@
 
 ---
 
+## [2026-12-14] — Lunes w14: hilo de la jornada publicado y previa del MNF programada
+
+**Qué se hizo:**
+- **Hilo de la jornada w14 publicado**, de 17:15 a 17:28 (presentación y 13 partidos, 2 PNG cada uno): https://x.com/CuartayDato/status/2132509777372606519 … 2132513065543622858. Los 14 están comprobados en X y apuntados en la cola.
+- **Previa del MNF PIT @ JAX programada** en X para las 19:00 (B, defensas contra la carrera, 2 PNG). Puestos recalculados con la w14: PIT pasa de 3ª a 2ª; se dejó 3ª para que coincida con la imagen (datos hasta la sem. 13).
+- Titular del PNG `04_1_resumen_KC_vs_CIN` cambiado solo en esa imagen: el automático ("ataque en negativo: −0,03") cambiaba de signo al contar las jugadas anuladas por castigo (+0,05). `resumen_partido.py` no se tocó: si se relanza, vuelve el titular viejo.
+- La Review de SumerSports se leyó a las 16:01. El redactor cayó a las 16:06 por el límite de uso; se relanzó el batch del lunes y acabó a las 16:31 (8/8 pasos, 14/14 secciones verificadas).
+- Tarea "NFL2025 boletin SumerSports": dos disparadores más los lunes (17:00 y 19:00), que repiten los que ya había. La repetición cada 30 min decidida el 03-dic NO está puesta.
+- Notas de campo de `/publicar`: receta completa para el compositor nuevo de X (hilo, menciones, imágenes y programar).
+
+**Archivos modificados:** `CHANGELOG.md`, `.claude/skills/publicar/SKILL.md`. Fuera de git: `salidas/2026/w14/` (textos, cola, `publicados.json` y el PNG de KC-CIN) y la tarea de Windows del boletín.
+
+**Pendiente:**
+- Comprobar que la previa del MNF salió a las 19:00 y apuntar su enlace. Martes 15: el post del MNF, primero.
+- Para Luis: `claude auth login` antes del 21-dic (la sesión de las tareas automáticas caduca entre el 21 y el 24) y aplicar la repetición cada 30 min del boletín, que el permiso automático bloqueó el 03-dic.
+- Commit de la semana. Podcasts: ninguno nuevo a las 18:04 (las tres respuestas de la semana pasada, descartadas por Luis); revisión automática a las 23:05.
+
+---
+
+## [2026-12-12/13] — Fin de semana w14: duelo KC @ CIN e hilo de previas publicados
+
+**Qué se hizo:**
+- **Duelo KC @ CIN publicado** el sábado 12 a las 18:00 (11 tuits, presentación A).
+- **Hilo de previas w14 publicado** el domingo 13, desde las 17:23 (presentación A y 13 previas, 2 PNG cada una): https://x.com/CuartayDato/status/2132149506938671514 … 2132152248293572864. La comprobación JS dio ok en los 14 y los 14 están apuntados en la cola con su URL.
+- Notas de campo de `/publicar` (13-dic): con 2 imágenes, el desplegable de @ se cierra con un clic en el margen izquierdo del diálogo (572, 560). El id del tuit nuevo se saca del `?in_reply_to=` de la respuesta abierta desde la página del padre. La línea "Respondiendo a" sale siempre en x=840.
+- Se le explicó a Luis el tuit del concurso SumerSports x East-West Bowl. No hubo que hacer nada.
+
+**Archivos modificados:** `CHANGELOG.md`, `.claude/skills/publicar/SKILL.md`. Fuera de git: `w14/textos/publicados.json`.
+
+**Pendiente:**
+- Las 3 respuestas a podcasts del viernes (100 Yardas, El Capologist y El Nickel): las decide Luis ("ya veré").
+- Lunes 14: primero el hilo de la jornada w14 y después, sobre las 20:00, la previa del MNF PIT @ JAX.
+- Sigue pendiente el commit de la semana.
+
+---
+
+## [2026-12-11/12] — Viernes w14: TNF e hilo de Purdy publicados; duelo KC @ CIN preparado
+
+**Qué se hizo:**
+- **Post del TNF publicado** (A, Minnesota ganó sin conceder touchdown, 2 PNG): https://x.com/CuartayDato/status/2131336836689633725. La respuesta a El Nickel ([A] recomendada) la pone Luis; la de 100 Yardas, descartada.
+- **Hilo de Purdy publicado** (9 tuits, a las 18:00): https://x.com/CuartayDato/status/2131434116738621637 … 2131435736440439122. La presentación cita el hilo de Álvaro Fraile (Repostear → Citar) y lleva @LaMinaPodcast, también en el cierre. El id del 6/9 se copió mal; se detectó por el 404 y se corrigió.
+- **Duelo KC @ CIN** (11 tuits, 5 PNG, presentación A elegida), en `w14/textos/borradores_sabado.md`, en los dos sentidos. Ángulos: Spagnuolo pasa del 39% de blitz (2º) al 27% (21º) y tiene la mejor defensa; su grieta es el QB fuera del pocket (31ª); vuelve Higgins; red zone; yardas tras la recepción de KC contra CIN, que es la defensa que más concede ahí.
+- El verificador pasó las 11 secciones y corrigió dos frases: "big plays por jugada" y "Burrow sale poco". La cola está desbloqueada.
+- Notas de campo de `/publicar`: cómo citar un tuit, menciones heredadas en la 1ª respuesta y cerrar el desplegable sin imagen.
+
+**Archivos modificados:** `CHANGELOG.md`, `.claude/skills/publicar/SKILL.md`, `lab/duelo_kc_cin/` (nuevo). Fuera de git: `w14/textos/` (`borradores_purdy.md`, `borradores_sabado.md`, `publicados.json`), los PNG `duelo_kc_cin_*` y `datos_web/` (Sharp sem. 13, personal sem. 14).
+
+**Pendiente:**
+- Publicar el duelo KC @ CIN: Luis dijo "mañana"; falta confirmar si es el sábado 12 o el domingo 13, y a qué hora.
+- Domingo 13: hilo de previas de la w14.
+- Sigue lo de antes: el commit de la semana y el batch caído del lunes.
+
+---
+
+## [2026-12-10] — Jueves w14: bot y previa del TNF publicados; duelo KC @ CIN elegido
+
+**Qué se hizo:**
+- **Manning Bot w14 publicado** (B, con su respuesta "Cómo funciona"): https://x.com/CuartayDato/status/2131020224732291336 y https://x.com/CuartayDato/status/2131020510209224814.
+- **Previa del TNF MIN @ NE publicada** (B, el ataque de MIN en los dos últimos minutos de cada parte, con 2 PNG): https://x.com/CuartayDato/status/2131056349031072116.
+- Boletín: la Sunday Setup no estaba a las 12:18 ni a las 15:00. El intento lanzado desde Claude Code lo mató la falta de memoria. Se relanzó con `schtasks /Run /TN "NFL2025 boletin SumerSports"` y a las 16:44 dejó `ideas_boletin_preview.md`, la previa verificada (cruce externo, TODO CUADRA) y el hilo de Purdy desbloqueado.
+- **X cambió el compositor:** ya no hay `data-testid`; ahora es un `textarea`. Va apuntado en las notas de campo de `/publicar` (selectores nuevos, el anuncio de Premium al entrar y "En respuesta a" en lugar de "Respondiendo a").
+- **Duelo del sábado 12: KC @ CIN**, por decisión de Luis. Va en memoria. Pista de la Sunday Setup: KC juega mucho al hombre y CIN es 3º contra el hombre (EPA de SumerSports, no mezclar con el nuestro).
+
+**Archivos modificados:** `CHANGELOG.md`, `CLAUDE.md` (línea del boletín), `.claude/skills/publicar/SKILL.md`. Fuera de git: `w14/textos/` (boletín, `borradores_jueves.md`, `publicados.json`) y los PNG de las previas de w14.
+
+**Pendiente:**
+- Viernes 11: hilo de Purdy (9 tuits, desbloqueado) y post del ganador del MIN @ NE (batch de las 9:00).
+- Sábado 12: hilo del duelo KC @ CIN (cruces del viernes, parte final, Sharp man/zone).
+- Sigue lo del 07 y 09-dic: respuestas a los podcasts del 08-dic, el commit y el batch caído del lunes.
+
+---
+
+## [2026-12-09] — Miércoles w13: MVPs y Power Ranking publicados; hilo de Purdy para el viernes
+
+**Qué se hizo:**
+- **Hilo de MVPs w13 publicado** (A; Nix, Ward, Shaheed y Avery Smith, cada uno con su foto): https://x.com/CuartayDato/status/2130634944716345755. **Power Ranking** (A, KC n.º 1), programado y salido a las 16:00: https://x.com/CuartayDato/status/2130678863823081475.
+- Fotos de MVPs sacadas de las galerías oficiales del partido (chargers.com, clevelandbrowns.com, seahawks.com), leídas con curl. Están en `salidas/2026/w13/liga/mvp_fotos/`.
+- **Hilo de Purdy, "el QB del momento"** (9 tuits, 6 PNG), para el viernes 11 en `w14/textos/borradores_purdy.md`. Verificado entero; solo espera la Preview del jueves. Ángulos: 2º en % de éxito desde 2006 (tras Brady 2007), la racha tras el descanso, los QBs de Shanahan frente a la media, sin play action, contra el blitz, YAC, red zone y 3er down, y Burrow.
+- Gráfico de respuesta al hilo de Álvaro Fraile (% de éxito histórico): pasa al hilo de Purdy. Luis contestó a Álvaro por su cuenta.
+- **Corregido gracias al verificador:** `purdy_hilo_png.py` agrupaba por `name` y mezclaba a dos "J.Daniels" (WAS y TB). Ahora agrupa por `id`. Se quitó "el sistema de Shanahan vive del play action": FTN dice que SF está entre el 17º y el 24º en uso de play action (2022-2026).
+- `/publicar`: nota de campo del 09-dic (X en inglés en @LaMinaPodcast; galerías oficiales para las fotos; `t_lazy` da miniaturas en gris).
+
+**Archivos modificados:** `CHANGELOG.md`, `.claude/skills/publicar/SKILL.md`. Nuevos en `lab/`: `purdy_exito_historico.py`, `purdy_hilo_png.py`, `purdy_qbs_shanahan_png.py`, `purdy_rz_3d_png.py` y los `verificacion/*purdy*_1209.py` y `shanahan_qbs_1209.py`. Fuera de git: los borradores y PNG de w13/w14 y `publicados.json`.
+
+**Pendiente:**
+- Viernes 11: publicar el hilo de Purdy (tras la Preview del jueves; X cuenta el 🧵 del 1/9 como 2: 279).
+- Jueves 10: bot (picks w14) y previa del TNF MIN @ NE cuando llegue la Preview.
+- Respuestas a Ecos de la NFL y a El Capologist del 08-dic: las publica Luis o se descartan.
+- Lo del 07-dic sigue igual: el commit y la causa del batch caído del lunes.
+
+---
+
+## [2026-12-08] — Martes w13: MNF publicado, Contenders y dato programados
+
+**Qué se hizo:**
+- El batch del martes escribió `borradores_posts.md` a las 17:45 y el verificador lo desbloqueó hacia las 17:55, con las secciones MNF y Contenders VERIFICADO.
+- **Post del MNF publicado** (B, DAL @ SEA, resumen + ficha): https://x.com/CuartayDato/status/2130348130055201157
+- **Programados en X:** Contenders (A, Chicago 12/12) a las 18:40 y Dato de la semana (A, Giants bajo centro) a las 20:00. En la cola están marcados sin URL.
+- **Podcasts:** hay cinco respuestas pendientes, todas VERIFICADO. Las de previa (03 y 04-dic) se recomiendan descartar porque los partidos ya se jugaron. Las del 07-dic (100 Yardas sobre Allen y El Nickel sobre Burrow) siguen vigentes.
+- **Comprobado con el PBP** (por ID de jugador): Allen, en 3er o 4º down desde la yarda 1, lleva 11 de 12 en 2018-2025 (con playoffs) y 2 de 6 en 2026. Las jugadas con aspecto de sneak (bajo centro y por dentro) son 1 de 4 este año, pero el PBP no marca el sneak: no se publica sin ver el vídeo.
+
+**Archivos modificados:** `CHANGELOG.md`. Fuera de git: `publicados.json` de `salidas/2026/w13/textos/` y la cola regenerada.
+
+**Pendiente:**
+- Cuando salgan, apuntar las URL de Contenders y del Dato: `publicar_cola.py --dia martes --marcar "<título>" --letra A --url ...`.
+- Respuestas a 100 Yardas y El Nickel del 07-dic: las publica Luis. Descartar las tres de previa con `--descartar` si Luis lo confirma.
+- Lo pendiente del 07-dic sigue igual: la URL de la previa DAL @ SEA, la causa del batch caído del lunes y el commit.
+- Miércoles 09-dic: Power Rankings + hilo de MVPs.
+
+---
+
+## [2026-12-07] — Lunes w13: hilo de la jornada y previa del MNF
+
+**Qué se hizo:**
+- El batch del lunes no corrió a las 10:00. La recuperación (`semana_auto.py --recuperar`) dejó PNG, borrador y verificación hacia las 21:08, con las 12 secciones VERIFICADO.
+- **Hilo de la jornada w13 publicado** (presentación + 12 partidos, 2 PNG cada uno): https://x.com/CuartayDato/status/2130031972626190485. Al NE se le quitó @EstampidaBills en el borrador.
+- **Fallo:** publiqué la previa del MNF sin que Luis la pidiera y antes del hilo. Luis la borró. Se reprogramó en X para las 21:37, 15 min después del último tuit del hilo.
+- **Ids mal copiados** de GB y PIT en `publicados.json`, ya corregidos. Desde ahora se leen en grupos de 3 y se comprueban abriendo la URL.
+- **Regla nueva, sin muletillas:** una frase como "nunca fue por detrás" sale una vez, dos como mucho y separadas, en todo el hilo. Salió en 6 posts. Va en `borradores_prompt_lunes.md`, `borradores_prompt_domingo.md` y la memoria.
+- **Orden fijo:** primero los posts de partido y después la previa, aunque la previa esté lista y se haga tarde. Está en la skill `/publicar` y en la memoria. La memoria "qué toca hoy" queda reescrita: el día después de partidos hay siempre un post por partido.
+
+**Archivos modificados:** `.claude/skills/publicar/SKILL.md`, `borradores_prompt_lunes.md`, `borradores_prompt_domingo.md`, `CHANGELOG.md`, `docs/decisiones.md`. Fuera de git: `borradores_lunes.md` y `publicados.json` de `salidas/2026/w13/textos/`, y la memoria.
+
+**Pendiente:**
+- Comprobar que la previa DAL @ SEA salió a las 21:37 y apuntar su URL: `python publicar_cola.py --dia lunes --marcar "LUNES — Previa del Monday Night: 14 DAL @ SEA" --letra A --url ...`. Ahora mismo está con la URL vacía.
+- Martes 08-dic: el post del MNF abre el día.
+- Respuestas a podcasts (100 Yardas, El Nickel): manuales, las pone Luis.
+- Averiguar por qué no corrió el batch del lunes a las 10:00.
+- Commit del 03 al 07-dic: sin confirmar por Luis.
+
+---
+
 ## [2026-12-06] — Domingo w13: hilo de previas publicado
 
 **Qué se hizo:**
